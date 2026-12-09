@@ -1,0 +1,40 @@
+name: Bug Report
+description: Report a bug in SubsSlayer Desktop, Core Engine, or Browser Extension
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: Affected Component
+      options:
+        - Desktop App (Tauri)
+        - Core Engine (Rust / CSV / Email / Detection)
+        - Browser Extension (WXT)
+        - Vendor Registry (YAML)
+    validations:
+      required: true
+  - type: input
+    id: os_version
+    attributes:
+      label: Operating System & App Version
+      placeholder: "e.g., Windows 11 / macOS 15 / Ubuntu 24.04 — v0.1.0"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Describe the bug
+      description: A clear description of what happened vs what you expected. (Do NOT paste real bank statements or personal email data!)
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Go to '...'
+        2. Import synthetic sample '...'
+        3. See error
+    validations:
+      required: true

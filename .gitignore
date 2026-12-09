@@ -1,0 +1,62 @@
+# Rust / Cargo
+/target/
+**/target/
+Cargo.lock.bak
+**/*.rs.bk
+
+# Tauri build outputs
+apps/desktop/src-tauri/target/
+apps/desktop/src-tauri/gen/schemas/
+
+# Node / pnpm / Vite / React
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+build/
+.pnpm-store/
+*.tsbuildinfo
+
+# WXT Browser Extension
+apps/extension/.wxt/
+apps/extension/.output/
+*.zip
+*.xpi
+*.crx
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local Databases & Test Fixtures with Personal Data
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.eml
+*.mbox
+*.ofx
+*.qfx
+!tests/fixtures/**
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.swp
+*.swo

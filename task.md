@@ -1,0 +1,112 @@
+# SubsSlayer — Implementation Task Checklist
+
+> **References:** [BLUEPRINT.md](./docs/BLUEPRINT.md) | [MVP.md](./docs/MVP.md) | [PRD.md](./docs/PRD.md)  
+> **License:** Apache-2.0
+
+---
+
+## Phase 0: Open-Source Foundation & Repo Setup
+- [x] Initialize Git repository (`main`) and link remote `origin` (`https://github.com/fajar288/Subs-Slayer.git`)
+- [x] Create architecture & product documentation (`docs/BLUEPRINT.md`, `docs/MVP.md`, `docs/PRD.md`)
+- [x] Add `LICENSE` (Apache-2.0), `NOTICE`, `.gitignore`, `deny.toml` (`cargo-deny`)
+- [x] Add `README.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`
+- [x] Add `.github/ISSUE_TEMPLATE/` and `.github/PULL_REQUEST_TEMPLATE.md`
+- [x] Create initial commit locally
+- [ ] Push foundation docs to `origin main`
+
+---
+
+## Phase 1: Monorepo Scaffolding, Rust Core Domain & Community Registry
+- [ ] Initialize root Rust workspace (`Cargo.toml`) and `pnpm-workspace.yaml`
+- [ ] Scaffold `crates/subsslayer-core` library crate
+- [ ] Define core domain models (`Subscription`, `Transaction`, `Source`, `VendorPlaybook`, `AlertRule`, `Money` with integer `amount_minor` + currency)
+- [ ] Implement typed error hierarchy with `thiserror`
+- [ ] Define JSON Schema `registry/schemas/vendor.schema.json` for vendor playbooks
+- [ ] Seed 30–50 initial global vendor playbooks in `registry/vendors/*.yaml` (Adobe, Netflix, Spotify, OpenAI, Anthropic, Amazon Prime, Apple, Microsoft 365, Notion, Figma, Canva, etc.)
+- [ ] Implement YAML Playbook Loader + validation tests in `subsslayer-core`
+- [ ] Implement local storage layer (`rusqlite` + `bundled-sqlcipher`) with schema migrations and SHA-256 transaction deduplication
+- [ ] Integrate OS Keychain (`keyring` crate) to generate, store, and retrieve the SQLCipher database encryption key and IMAP secrets
+
+---
+
+## Phase 2: Data Ingestion & Detection Engine (`crates/subsslayer-core`)
+- [ ] **CSV / OFX Bank Importer:**
+  - [ ] Implement `BankParser` trait for modular parsers
+  - [ ] Build flexible CSV parser (`csv` crate) with custom column mapping & saved bank profiles
+  - [ ] Support global date formats (`YYYY-MM-DD`, `DD/MM/YYYY`, `MM/DD/YYYY`) and decimal separators (`.` vs `,`)
+  - [ ] Add OFX/QFX basic transaction parser
+- [ ] **Email Receipt & Free Trial Scanner (Read-Only):**
+  - [ ] Build local `.eml` and `.mbox` parser using `mail-parser`
+  - [ ] Build TLS `async-imap` client using read-only mailbox selection (`EXAMINE`) and `BODY.PEEK[]` (never alters unread flags)
+  - [ ] Add targeted IMAP search filters (`trial`, `receipt`, `invoice`, `renewal`, `subscription`) and structured extraction for vendor, amount, currency, and next billing/trial-end date
+- [ ] **Normalization & Detection Engine:**
+  - [ ] Build merchant text cleaner + `billing_descriptors` matcher (`strsim` Jaro-Winkler / Levenshtein + exact prefix)
+  - [ ] Implement interval clustering detector (weekly, monthly, quarterly, annual with weekend/holiday drift tolerance)
+  - [ ] Implement **Price-Creep Detector** (flag `> 3%` price increases against historical cycle average)
+  - [ ] Implement **Overlap / Duplicate Category Detector** (e.g., multiple active `cloud-storage` or `ai-assistant` plans)
+- [ ] **Alerts & Calendar:**
+  - [ ] Implement renewal & trial-end alert scheduler (customizable H-3 / H-1 rules)
+  - [ ] Implement `.ics` calendar file generator for 1-click calendar export
+- [ ] Write comprehensive unit & integration tests with **synthetic** CSV/EML fixtures (`cargo test`, `cargo clippy`, `cargo deny check`)
+
+---
+
+## Phase 3: Tauri v2 Desktop App (`apps/desktop`)
+
+### 3.1 Tauri Rust Shell & IPC Bridge
+- [ ] Scaffold Tauri v2 desktop app (`apps/desktop`) with React 19 + TypeScript + Vite + Tailwind CSS + shadcn/ui
+- [ ] Expose `subsslayer-core` workflows via `#[tauri::command]` IPC handlers (onboarding, import CSV, scan IMAP/EML, CRUD subscriptions, query playbooks, generate `.ics`, update currency rates)
+- [ ] Implement native desktop notifications and system tray background check for upcoming trial expirations
+- [ ] Implement **Local Pairing Bridge** (`127.0.0.1` authenticated HTTP/WebSocket server with per-install pairing token) for Browser Extension communication
+
+### 3.2 Frontend UI/UX Implementation & Quality Pipeline (Sequential 2-Skill Workflow)
+
+> **CRITICAL WORKFLOW RULE FOR ALL FRONTEND WORK:**  
+> Frontend implementation **MUST** execute in two distinct, sequential stages using the two specified skills:
+> 1. **Stage A — `ui-ux-pro-max` (Design & Build First)**
+> 2. **Stage B — `antislop` (Audit, Review & Clean Up Second)**
+
+#### Stage A: Build Desktop UI with `ui-ux-pro-max`
+- [ ] Invoke **`ui-ux-pro-max`** to establish a cohesive visual direction (`DESIGN.md`: palette, typography, spacing, elevation, light/dark theme tokens, data visualization craft) tailored to a trustworthy, privacy-first personal finance & anti-dark-pattern tool
+- [ ] Build **Onboarding & Vault Unlock Flow** (base currency selection, OS keychain setup, zero-cloud privacy explanation)
+- [ ] Build **Main Dashboard** (Monthly/Annual burn summary, Upcoming Renewals timeline, Price-Creep & Overlap alerts, Zombie score filters, multi-currency breakdown chart)
+- [ ] Build **Import Wizard** (CSV drag-and-drop visual column mapper + saved profiles, Email IMAP setup / `.eml`/`.mbox` dropzone, review & confirm detected subscriptions)
+- [ ] Build **Slay Playbook Drawer** (vendor difficulty badge, dark pattern warnings, direct cancellation URL button, interactive cancellation checklist, copyable legal cancellation email template)
+- [ ] Build **Privacy-Safe Shareable "Slay Card" Modal** (`html-to-image` PNG export showing total slayed count & annual savings without exposing merchant names or sensitive data)
+- [ ] Build **Settings & Extension Pairing Screen** (notification lead times, i18n language switcher, extension pairing token/QR/copy, local backup/export)
+
+#### Stage B: Audit, Review & Polish Desktop UI with `antislop` (Run AFTER Stage A Completes)
+- [ ] Activate **`antislop`** (Mode: **AFTER** / Audit) to inspect **all** frontend components, layouts, copywriting, accessibility, and states produced by `ui-ux-pro-max`
+- [ ] Generate full numbered audit review report in `anti-slop/audit-001-YYYY-MM-DD.md` covering:
+  - **Hard Gates:** WCAG AA contrast (`4.5:1` / `3:1`) across light & dark themes, keyboard navigation & visible focus rings, `Empty` / `Loading` / `Error` UI states on every view, no non-functional controls, no fabricated numbers/claims, no em-dash (`—`) slop in UI copy, mobile/narrow-window responsiveness (≥ 44px touch/click targets, zero horizontal overflow)
+  - **Purpose-Gates & Quality Locks:** Verify every visual choice (badges, shadows, animations, icons, spacing, typography) serves clear hierarchy rather than generic AI templates
+- [ ] Review audit findings with user, approve remediation items, and execute cleanup/refactoring across all flagged files
+- [ ] Run `antislop` Delivery Gate click-through verification across every interactive control, theme mode, and window breakpoint; log follow-up report
+
+---
+
+## Phase 4: Browser Extension (`apps/extension` — WXT Manifest V3)
+
+### 4.1 Extension Core Logic
+- [ ] Scaffold `apps/extension` using **WXT** (`wxt.config.ts`, React + TypeScript + Tailwind CSS) targeting Chrome, Firefox, and Edge
+- [ ] Implement background worker to cache/sync `registry/vendors` metadata locally (zero browsing-history transmission)
+- [ ] Implement checkout / free-trial page detector (URL patterns, domain match, trial keyword heuristics)
+- [ ] Implement secure pairing client to `127.0.0.1` Tauri Local Bridge + offline queue in `browser.storage.local` when desktop app is closed
+
+### 4.2 Extension UI (`ui-ux-pro-max` → `antislop`)
+- [ ] **Stage A (`ui-ux-pro-max`):** Design and build the **Extension Popup UI** (connection status, 1-click "Track Trial in SubsSlayer" form, pending sync queue) and **Shadow DOM Dark-Pattern Warning Banner** (non-intrusive checkout warning)
+- [ ] **Stage B (`antislop`):** Run `antislop` audit on both the Popup UI and Shadow DOM injected banner (contrast over arbitrary host sites, keyboard Escape dismissal, zero layout shift, crisp non-hype copywriting), publish audit review, and clean up findings
+
+---
+
+## Phase 5: Testing, CI/CD & `v0.1.0` Public Launch
+- [ ] Configure `.github/workflows/ci.yml`:
+  - `cargo test --workspace`
+  - `cargo clippy --all-targets -- -D warnings`
+  - `cargo deny check`
+  - JSON Schema validation for all `registry/vendors/*.yaml`
+  - Frontend & Extension `pnpm test`, `pnpm typecheck`, `pnpm lint`, and Playwright E2E
+- [ ] Configure `.github/workflows/release.yml` for cross-platform builds (Windows `.msi`/`.exe`, macOS `.dmg`, Linux `.AppImage`/`.deb`) and Browser Extension `.zip` artifacts
+- [ ] Record < 20-second demo GIF and update `README.md` with real screenshots (only after app runs cleanly)
+- [ ] Create 10–15 `good first issue` vendor playbook tickets to welcome global contributors
+- [ ] Tag `v0.1.0` and launch on GitHub, Show HN, Reddit (`r/opensource`, `r/privacy`, `r/rust`), and Product Hunt

@@ -1,0 +1,60 @@
+name: New Vendor Playbook / Dark Pattern Report
+description: Submit a new service, billing descriptor, direct cancellation URL, or dark pattern warning
+title: "[Vendor]: "
+labels: ["vendor-playbook", "good first issue"]
+body:
+  - type: input
+    id: vendor_name
+    attributes:
+      label: Vendor / Service Name
+      placeholder: "e.g., Adobe Creative Cloud"
+    validations:
+      required: true
+  - type: input
+    id: website
+    attributes:
+      label: Official Website
+      placeholder: "https://www.adobe.com"
+    validations:
+      required: true
+  - type: textarea
+    id: descriptors
+    attributes:
+      label: Bank Statement Billing Descriptors
+      description: How does this charge appear on bank/card statements? (One per line, remove personal IDs)
+      placeholder: |
+        ADOBE *CREATIVE
+        ADOBE *800-833
+  - type: input
+    id: cancel_url
+    attributes:
+      label: Direct Cancellation URL
+      placeholder: "https://account.adobe.com/plans"
+  - type: dropdown
+    id: difficulty
+    attributes:
+      label: Cancellation Difficulty
+      options:
+        - easy
+        - medium
+        - hard
+    validations:
+      required: true
+  - type: checkboxes
+    id: dark_patterns
+    attributes:
+      label: Observed Dark Patterns
+      options:
+        - label: hidden_cancel_button
+        - label: retention_discount_maze
+        - label: requires_phone_or_chat_support
+        - label: early_termination_fee
+        - label: forced_pause_instead_of_cancel
+        - label: no_email_confirmation
+  - type: textarea
+    id: steps
+    attributes:
+      label: Step-by-Step Cancellation Instructions
+      description: Help other users cancel without falling into traps.
+    validations:
+      required: true
