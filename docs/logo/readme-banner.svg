@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 460" width="1200" height="460">
+  <defs>
+    <!-- Deep obsidian background -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#070709" />
+      <stop offset="50%" stop-color="#0A0708" />
+      <stop offset="100%" stop-color="#060608" />
+    </linearGradient>
+
+    <!-- Subtle dark crimson ambient aura behind logo -->
+    <radialGradient id="ambientGlow" cx="50%" cy="38%" r="42%">
+      <stop offset="0%" stop-color="#991B1B" stop-opacity="0.34" />
+      <stop offset="45%" stop-color="#58080D" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#060608" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Subtle dark grid pattern -->
+    <pattern id="subtleGrid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1A1012" stroke-width="1" stroke-opacity="0.55" />
+    </pattern>
+
+    <!-- Vignette mask for grid -->
+    <radialGradient id="gridFade" cx="50%" cy="48%" r="55%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="1" />
+      <stop offset="75%" stop-color="#FFFFFF" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </radialGradient>
+    <mask id="gridMask">
+      <rect width="1200" height="460" fill="url(#gridFade)" />
+    </mask>
+
+    <!-- Logo #8 Gradients & Glow -->
+    <linearGradient id="darkRedFill" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#9E1118" />
+      <stop offset="100%" stop-color="#64060A" />
+    </linearGradient>
+    <linearGradient id="slashDarkGray" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#050505" />
+      <stop offset="28%" stop-color="#1E1E22" />
+      <stop offset="50%" stop-color="#3B3B42" />
+      <stop offset="72%" stop-color="#1E1E22" />
+      <stop offset="100%" stop-color="#050505" />
+    </linearGradient>
+    <filter id="darkRedGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="2.5" result="expanded" />
+      <feGaussianBlur in="expanded" stdDeviation="10" result="blurOuter" />
+      <feFlood flood-color="#8B0000" flood-opacity="0.95" result="glowColor" />
+      <feComposite in="glowColor" in2="blurOuter" operator="in" result="coloredGlow" />
+      <feGaussianBlur in="expanded" stdDeviation="4" result="blurInner" />
+      <feFlood flood-color="#B91C1C" flood-opacity="0.8" result="glowColorInner" />
+      <feComposite in="glowColorInner" in2="blurInner" operator="in" result="coloredGlowInner" />
+      <feMerge>
+        <feMergeNode in="coloredGlow" />
+        <feMergeNode in="coloredGlowInner" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Base Card -->
+  <rect x="1" y="1" width="1198" height="458" rx="14" fill="url(#bgGrad)" stroke="#261114" stroke-width="1.5" />
+
+  <!-- Subtle Grid + Ambient Crimson Glow -->
+  <rect x="2" y="2" width="1196" height="456" rx="13" fill="url(#subtleGrid)" mask="url(#gridMask)" />
+  <rect x="2" y="2" width="1196" height="456" rx="13" fill="url(#ambientGlow)" />
+
+  <!-- Minimalist Corner Brackets -->
+  <g stroke="#4C161C" stroke-width="1.75" fill="none" stroke-linecap="square">
+    <path d="M26 52 V26 H52" />
+    <path d="M1148 26 H1174 V52" />
+    <path d="M26 408 V434 H52" />
+    <path d="M1148 434 H1174 V408" />
+  </g>
+
+  <!-- Subtle Side Frame Marks -->
+  <g stroke="#3A1318" stroke-width="1.25" fill="none">
+    <path d="M36 172 V216 L43 224 L36 232 V276" />
+    <path d="M1164 172 V216 L1157 224 L1164 232 V276" />
+  </g>
+
+  <!-- Centered Logo #8 (Scaled cleanly into hero position) -->
+  <g transform="translate(600, 152) scale(0.46) translate(-300, -300)" filter="url(#darkRedGlow)">
+    <path d="M212 214 C156 214 116 252 116 300 C116 348 156 386 212 386 C258 386 282 354 300 328 C318 354 342 386 388 386 C444 386 484 348 484 300 C484 252 444 214 388 214 C342 214 318 246 300 272 C282 246 258 214 212 214 Z"
+          fill="none" stroke="#050505" stroke-width="64" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M212 214 C156 214 116 252 116 300 C116 348 156 386 212 386 C258 386 282 354 300 328 C318 354 342 386 388 386 C444 386 484 348 484 300 C484 252 444 214 388 214 C342 214 318 246 300 272 C282 246 258 214 212 214 Z"
+          fill="none" stroke="url(#darkRedFill)" stroke-width="34" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M24 300 C150 285 450 285 576 300 C450 315 150 315 24 300 Z"
+          fill="url(#slashDarkGray)" stroke="#050505" stroke-width="10" stroke-linejoin="round" />
+  </g>
+
+  <!-- Wordmark -->
+  <text x="600" y="294" text-anchor="middle"
+        font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
+        font-size="56" font-weight="700" letter-spacing="-1">
+    <tspan fill="#F4F4F5">Subs</tspan><tspan fill="#DC2626">Slayer</tspan>
+  </text>
+
+  <!-- Bracketed Category Tagline -->
+  <text x="600" y="344" text-anchor="middle"
+        font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
+        font-size="14" font-weight="500" letter-spacing="4" fill="#9CA3AF">
+    [ LOCAL-FIRST SUBSCRIPTION &amp; DARK-PATTERN SLAYER ]
+  </text>
+
+  <!-- Tech Highlights Row -->
+  <g transform="translate(600, 384)">
+    <circle cx="-228" cy="-4" r="3.5" fill="#DC2626" />
+    <text x="8" y="0" text-anchor="middle"
+          font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
+          font-size="12" font-weight="500" letter-spacing="2.4" fill="#71717A">
+      RUST CORE  ·  TAURI V2  ·  IMAP &amp; CSV  ·  WXT EXTENSION
+    </text>
+  </g>
+</svg>

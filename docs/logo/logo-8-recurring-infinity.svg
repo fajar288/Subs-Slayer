@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <defs>
+    <linearGradient id="darkRedFill" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#9E1118" />
+      <stop offset="100%" stop-color="#64060A" />
+    </linearGradient>
+    <linearGradient id="slashDarkGray" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#050505" />
+      <stop offset="28%" stop-color="#1E1E22" />
+      <stop offset="50%" stop-color="#3B3B42" />
+      <stop offset="72%" stop-color="#1E1E22" />
+      <stop offset="100%" stop-color="#050505" />
+    </linearGradient>
+    <filter id="darkRedGlow" x="-25%" y="-25%" width="150%" height="150%">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="2.5" result="expanded" />
+      <feGaussianBlur in="expanded" stdDeviation="9" result="blurOuter" />
+      <feFlood flood-color="#8B0000" flood-opacity="0.95" result="glowColor" />
+      <feComposite in="glowColor" in2="blurOuter" operator="in" result="coloredGlow" />
+      <feGaussianBlur in="expanded" stdDeviation="3.5" result="blurInner" />
+      <feFlood flood-color="#B91C1C" flood-opacity="0.75" result="glowColorInner" />
+      <feComposite in="glowColorInner" in2="blurInner" operator="in" result="coloredGlowInner" />
+      <feMerge>
+        <feMergeNode in="coloredGlow" />
+        <feMergeNode in="coloredGlowInner" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <g filter="url(#darkRedGlow)">
+    <!-- Endless / Recurring Infinity Loop (Symbolizing Infinite Auto-Renewal Slashed) -->
+    <path d="M212 214 C156 214 116 252 116 300 C116 348 156 386 212 386 C258 386 282 354 300 328 C318 354 342 386 388 386 C444 386 484 348 484 300 C484 252 444 214 388 214 C342 214 318 246 300 272 C282 246 258 214 212 214 Z"
+          fill="none" stroke="#050505" stroke-width="64" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M212 214 C156 214 116 252 116 300 C116 348 156 386 212 386 C258 386 282 354 300 328 C318 354 342 386 388 386 C444 386 484 348 484 300 C484 252 444 214 388 214 C342 214 318 246 300 272 C282 246 258 214 212 214 Z"
+          fill="none" stroke="url(#darkRedFill)" stroke-width="34" stroke-linejoin="round" stroke-linecap="round" />
+
+    <!-- Extended Itachi-Style Horizontal Tapered Slash (Longer Left & Right, Slim Vertical Profile) -->
+    <path d="M24 300 C150 285 450 285 576 300 C450 315 150 315 24 300 Z"
+          fill="url(#slashDarkGray)" stroke="#050505" stroke-width="10" stroke-linejoin="round" />
+  </g>
+</svg>

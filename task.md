@@ -12,7 +12,8 @@
 - [x] Add `README.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`
 - [x] Add `.github/ISSUE_TEMPLATE/` and `.github/PULL_REQUEST_TEMPLATE.md`
 - [x] Create initial commit locally
-- [ ] Push foundation docs to `origin main`
+- [x] Push foundation docs to `origin main`
+- [x] Design & finalize official SubsSlayer logo (`docs/logo/logo-8-recurring-infinity.svg` + `docs/logo/readme-banner.svg`) and hero `README.md`
 
 ---
 
