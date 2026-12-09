@@ -1,0 +1,24 @@
+id: evernote
+name: Evernote
+category: productivity
+website: https://evernote.com
+billing_descriptors:
+  - "EVERNOTE"
+  - "BENDING SPOONS*EVERNOTE"
+email_domains:
+  - evernote.com
+checkout_domains:
+  - www.evernote.com
+cancellation:
+  difficulty: hard
+  direct_url: "https://www.evernote.com/Settings.action"
+  requires_support_contact: false
+  dark_patterns:
+    - retention_discount_maze
+    - hidden_cancel_button
+    - app_store_billing_lock
+  notes: "Evernote presents multi-step retention discount screens and emphasizes note limits before allowing downgrade to Free."
+  steps:
+    - "Sign in at evernote.com and open Account Settings -> Billing."
+    - "Click 'Cancel your Evernote subscription'."
+    - "Scroll past retention discounts and confirm 'Downgrade to Free'."

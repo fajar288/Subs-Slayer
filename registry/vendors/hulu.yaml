@@ -1,0 +1,27 @@
+id: hulu
+name: Hulu
+category: streaming
+website: https://www.hulu.com
+billing_descriptors:
+  - "HULU"
+  - "HULU.COM"
+  - "HULUPLUS"
+email_domains:
+  - hulu.com
+  - hulumail.com
+checkout_domains:
+  - secure.hulu.com
+cancellation:
+  difficulty: medium
+  direct_url: "https://secure.hulu.com/account"
+  requires_support_contact: false
+  dark_patterns:
+    - forced_pause_instead_of_cancel
+    - retention_discount_maze
+    - app_store_billing_lock
+  notes: "Hulu presents a pause offer and retention discount screen before showing 'Continue to Cancel'."
+  steps:
+    - "Sign in at secure.hulu.com/account."
+    - "Scroll to 'Your Subscription' and click 'Cancel'."
+    - "Skip the pause subscription modal by choosing 'Continue to Cancel'."
+    - "Decline any retention promo and click 'Cancel Subscription'."

@@ -1,0 +1,22 @@
+id: slack
+name: Slack
+category: communication
+website: https://slack.com
+billing_descriptors:
+  - "SLACK"
+  - "SLACK TECHNOLOGIES"
+  - "SLACK.COM"
+email_domains:
+  - slack.com
+checkout_domains:
+  - slack.com
+cancellation:
+  difficulty: easy
+  direct_url: "https://slack.com/help/articles/218915077"
+  requires_support_contact: false
+  dark_patterns: []
+  notes: "Only the Workspace Primary Owner can downgrade a paid Slack workspace to Free."
+  steps:
+    - "Open your Slack workspace in a browser and click your workspace name -> Settings & administration -> Billing."
+    - "Click 'Downgrade to Free' under the active plan."
+    - "Confirm the downgrade."

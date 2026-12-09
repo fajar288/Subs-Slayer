@@ -18,15 +18,15 @@
 ---
 
 ## Phase 1: Monorepo Scaffolding, Rust Core Domain & Community Registry
-- [ ] Initialize root Rust workspace (`Cargo.toml`) and `pnpm-workspace.yaml`
-- [ ] Scaffold `crates/subsslayer-core` library crate
-- [ ] Define core domain models (`Subscription`, `Transaction`, `Source`, `VendorPlaybook`, `AlertRule`, `Money` with integer `amount_minor` + currency)
-- [ ] Implement typed error hierarchy with `thiserror`
-- [ ] Define JSON Schema `registry/schemas/vendor.schema.json` for vendor playbooks
-- [ ] Seed 30–50 initial global vendor playbooks in `registry/vendors/*.yaml` (Adobe, Netflix, Spotify, OpenAI, Anthropic, Amazon Prime, Apple, Microsoft 365, Notion, Figma, Canva, etc.)
-- [ ] Implement YAML Playbook Loader + validation tests in `subsslayer-core`
-- [ ] Implement local storage layer (`rusqlite` + `bundled-sqlcipher`) with schema migrations and SHA-256 transaction deduplication
-- [ ] Integrate OS Keychain (`keyring` crate) to generate, store, and retrieve the SQLCipher database encryption key and IMAP secrets
+- [x] Initialize root Rust workspace (`Cargo.toml`) and `pnpm-workspace.yaml`
+- [x] Scaffold `crates/subsslayer-core` library crate
+- [x] Define core domain models (`Subscription`, `Transaction`, `Source`, `VendorPlaybook`, `AlertRule`, `Money` with integer `amount_minor` + currency)
+- [x] Implement typed error hierarchy with `thiserror`
+- [x] Define JSON Schema `registry/schemas/vendor.schema.json` for vendor playbooks
+- [x] Seed 30–50 initial global vendor playbooks in `registry/vendors/*.yaml` (Adobe, Netflix, Spotify, OpenAI, Anthropic, Amazon Prime, Apple, Microsoft 365, Notion, Figma, Canva, etc.)
+- [x] Implement YAML Playbook Loader + validation tests in `subsslayer-core`
+- [x] Implement local storage layer (`rusqlite` + `bundled-sqlcipher`) with schema migrations and SHA-256 transaction deduplication
+- [x] Integrate OS Keychain (`keyring` crate) to generate, store, and retrieve the SQLCipher database encryption key and IMAP secrets
 
 ---
 

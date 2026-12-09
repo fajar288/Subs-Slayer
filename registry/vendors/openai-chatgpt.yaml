@@ -1,0 +1,27 @@
+id: openai-chatgpt
+name: ChatGPT Plus / Pro (OpenAI)
+category: ai-assistant
+website: https://chatgpt.com
+billing_descriptors:
+  - "OPENAI *CHATGPT"
+  - "OPENAI"
+  - "CHATGPT SUBSCRIPTION"
+email_domains:
+  - openai.com
+  - tm.openai.com
+  - email.openai.com
+checkout_domains:
+  - chatgpt.com
+  - pay.openai.com
+cancellation:
+  difficulty: easy
+  direct_url: "https://chatgpt.com/#settings/Subscription"
+  requires_support_contact: false
+  dark_patterns:
+    - app_store_billing_lock
+  notes: "Subscriptions started inside the iOS or Android app are managed via Apple App Store or Google Play."
+  steps:
+    - "Open chatgpt.com and click your profile icon."
+    - "Go to Settings -> Subscription -> Manage."
+    - "Click 'Cancel plan' on the Stripe billing portal page."
+    - "Confirm cancellation at least 24 hours before the next renewal date."

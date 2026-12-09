@@ -1,0 +1,27 @@
+id: youtube-premium
+name: YouTube Premium
+category: streaming
+website: https://www.youtube.com/premium
+billing_descriptors:
+  - "GOOGLE *YOUTUBE"
+  - "YOUTUBE.COM"
+  - "GOOGLE *YOUTUBEPREMIUM"
+email_domains:
+  - youtube.com
+  - google.com
+checkout_domains:
+  - www.youtube.com
+  - pay.google.com
+cancellation:
+  difficulty: easy
+  direct_url: "https://www.youtube.com/paid_memberships"
+  requires_support_contact: false
+  dark_patterns:
+    - forced_pause_instead_of_cancel
+    - app_store_billing_lock
+  notes: "YouTube offers a temporary pause option before the final cancel button."
+  steps:
+    - "Open youtube.com/paid_memberships while signed in to the billed Google account."
+    - "Click 'Manage membership' -> 'Deactivate'."
+    - "Choose 'Continue to cancel' instead of pausing."
+    - "Select a reason and confirm 'Cancel Premium'."

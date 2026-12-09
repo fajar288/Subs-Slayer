@@ -1,0 +1,20 @@
+id: midjourney
+name: Midjourney
+category: ai-assistant
+website: https://www.midjourney.com
+billing_descriptors:
+  - "MIDJOURNEY"
+  - "MIDJOURNEY INC"
+email_domains:
+  - midjourney.com
+checkout_domains:
+  - www.midjourney.com
+cancellation:
+  difficulty: easy
+  direct_url: "https://www.midjourney.com/account"
+  requires_support_contact: false
+  dark_patterns: []
+  steps:
+    - "Open midjourney.com/account and sign in."
+    - "Click 'Manage Subscription' under Billing & Payment."
+    - "Select 'Cancel Plan' and confirm."

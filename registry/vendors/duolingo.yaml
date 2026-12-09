@@ -1,0 +1,22 @@
+id: duolingo
+name: Super Duolingo
+category: education
+website: https://www.duolingo.com
+billing_descriptors:
+  - "DUOLINGO"
+  - "DUOLINGO.COM"
+email_domains:
+  - duolingo.com
+checkout_domains:
+  - www.duolingo.com
+cancellation:
+  difficulty: easy
+  direct_url: "https://www.duolingo.com/settings/plus"
+  requires_support_contact: false
+  dark_patterns:
+    - app_store_billing_lock
+  notes: "Mobile trial signups must be cancelled in Apple App Store or Google Play Subscriptions."
+  steps:
+    - "Sign in at duolingo.com/settings/plus."
+    - "Select 'Manage Subscription' -> 'Cancel Subscription'."
+    - "Confirm cancellation at least 24 hours before trial end."

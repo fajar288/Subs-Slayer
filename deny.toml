@@ -20,6 +20,9 @@ allow = [
     "Unicode-DFS-2016",
     "Zlib",
     "MPL-2.0",
+    # Required by sqlcipher-src (SQLite Blessing + LibTomCrypt)
+    "blessing",
+    "WTFPL",
 ]
 
 [bans]

@@ -1,0 +1,22 @@
+id: playstation-plus
+name: PlayStation Plus
+category: gaming
+website: https://www.playstation.com/ps-plus/
+billing_descriptors:
+  - "PLAYSTATION"
+  - "SONY INTERACTIVE"
+  - "PSN"
+email_domains:
+  - playstation.com
+  - sony.com
+checkout_domains:
+  - www.playstation.com
+cancellation:
+  difficulty: easy
+  direct_url: "https://www.playstation.com/acct/management"
+  requires_support_contact: false
+  dark_patterns: []
+  steps:
+    - "Sign in at playstation.com/acct/management (or on PS5 Settings -> Users and Accounts -> Payment and Subscriptions)."
+    - "Select 'Subscriptions' -> PlayStation Plus."
+    - "Click 'Cancel Subscription' and confirm."

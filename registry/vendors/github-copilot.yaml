@@ -1,0 +1,21 @@
+id: github-copilot
+name: GitHub Copilot
+category: developer-tools
+website: https://github.com/features/copilot
+billing_descriptors:
+  - "GITHUB"
+  - "GITHUB.COM"
+  - "GITHUB INC"
+email_domains:
+  - github.com
+checkout_domains:
+  - github.com
+cancellation:
+  difficulty: easy
+  direct_url: "https://github.com/settings/billing/summary"
+  requires_support_contact: false
+  dark_patterns: []
+  steps:
+    - "Open github.com/settings/billing/summary."
+    - "Locate GitHub Copilot under 'Add-ons' or 'Subscriptions'."
+    - "Select 'Cancel' or 'Disable Copilot' and confirm."

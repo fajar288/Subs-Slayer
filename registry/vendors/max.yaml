@@ -1,0 +1,23 @@
+id: max
+name: Max (HBO)
+category: streaming
+website: https://www.max.com
+billing_descriptors:
+  - "MAX.COM"
+  - "HBO MAX"
+  - "WARNERMEDIA"
+email_domains:
+  - max.com
+  - stream.max.com
+checkout_domains:
+  - auth.max.com
+cancellation:
+  difficulty: easy
+  direct_url: "https://auth.max.com/subscription"
+  requires_support_contact: false
+  dark_patterns:
+    - app_store_billing_lock
+  steps:
+    - "Sign in at max.com and open Profile -> Subscription."
+    - "Click 'Cancel Your Subscription'."
+    - "Follow the prompt to confirm cancellation."

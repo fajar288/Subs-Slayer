@@ -1,0 +1,31 @@
+id: adobe-creative-cloud
+name: Adobe Creative Cloud
+category: productivity
+website: https://www.adobe.com
+billing_descriptors:
+  - "ADOBE *CREATIVE"
+  - "ADOBE SYSTEMS"
+  - "ADOBE *800-833"
+  - "ADOBE INC"
+email_domains:
+  - adobe.com
+  - mail.adobe.com
+  - email.adobe.com
+checkout_domains:
+  - account.adobe.com
+  - commerce.adobe.com
+cancellation:
+  difficulty: hard
+  direct_url: "https://account.adobe.com/plans"
+  requires_support_contact: false
+  dark_patterns:
+    - early_termination_fee
+    - retention_discount_maze
+    - hidden_cancel_button
+  notes: "Annual plans billed monthly often trigger a 50% early termination fee on the remaining balance unless switched to another plan or cancelled within the first 14 days."
+  steps:
+    - "Sign in at account.adobe.com/plans."
+    - "Select 'Manage plan' on the active Creative Cloud subscription."
+    - "Choose 'Cancel your plan' at the bottom of the management panel."
+    - "Complete the cancellation survey and decline any retention discount offers."
+    - "Check for the final confirmation number and save a screenshot or email receipt."

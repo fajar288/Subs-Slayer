@@ -1,0 +1,27 @@
+id: canva
+name: Canva Pro
+category: design
+website: https://www.canva.com
+billing_descriptors:
+  - "CANVA*"
+  - "CANVA PTY"
+  - "CANVA.COM"
+email_domains:
+  - canva.com
+  - engage.canva.com
+checkout_domains:
+  - www.canva.com
+cancellation:
+  difficulty: medium
+  direct_url: "https://www.canva.com/settings/billing-and-teams"
+  requires_support_contact: false
+  dark_patterns:
+    - forced_pause_instead_of_cancel
+    - retention_discount_maze
+    - app_store_billing_lock
+  notes: "Canva prompts users to pause their subscription instead of cancelling."
+  steps:
+    - "Sign in to canva.com and go to Settings -> Billing."
+    - "Under 'Subscriptions for your team', click the three-dot menu next to Canva Pro."
+    - "Select 'Cancel subscription' and skip the pause subscription offer."
+    - "Select a cancellation reason and confirm 'Continue cancellation'."

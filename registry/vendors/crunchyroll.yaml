@@ -1,0 +1,21 @@
+id: crunchyroll
+name: Crunchyroll
+category: streaming
+website: https://www.crunchyroll.com
+billing_descriptors:
+  - "CRUNCHYROLL"
+  - "CRUNCHYROLL.COM"
+email_domains:
+  - crunchyroll.com
+checkout_domains:
+  - www.crunchyroll.com
+cancellation:
+  difficulty: easy
+  direct_url: "https://www.crunchyroll.com/account/membership"
+  requires_support_contact: false
+  dark_patterns:
+    - app_store_billing_lock
+  steps:
+    - "Go to crunchyroll.com/account/membership."
+    - "Click 'Cancel Membership'."
+    - "Confirm cancellation and check for email confirmation."

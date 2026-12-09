@@ -1,0 +1,25 @@
+id: disney-plus
+name: Disney+
+category: streaming
+website: https://www.disneyplus.com
+billing_descriptors:
+  - "DISNEY PLUS"
+  - "DISNEYPLUS"
+  - "DISNEY STREAMING"
+email_domains:
+  - disneyplus.com
+  - mail.disneyplus.com
+checkout_domains:
+  - www.disneyplus.com
+cancellation:
+  difficulty: easy
+  direct_url: "https://www.disneyplus.com/account"
+  requires_support_contact: false
+  dark_patterns:
+    - retention_discount_maze
+    - app_store_billing_lock
+  notes: "If billed via Hulu, Apple, Google, or Roku, cancel through that provider."
+  steps:
+    - "Log in at disneyplus.com/account."
+    - "Select your active subscription under 'Subscription'."
+    - "Click 'Cancel Subscription' and confirm on the final screen."

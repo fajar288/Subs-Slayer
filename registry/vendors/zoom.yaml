@@ -1,0 +1,22 @@
+id: zoom
+name: Zoom Workplace Pro
+category: communication
+website: https://zoom.us
+billing_descriptors:
+  - "ZOOM.US"
+  - "ZOOM VIDEO"
+email_domains:
+  - zoom.us
+checkout_domains:
+  - zoom.us
+cancellation:
+  difficulty: medium
+  direct_url: "https://zoom.us/billing"
+  requires_support_contact: false
+  dark_patterns:
+    - retention_discount_maze
+  steps:
+    - "Sign in to the Zoom web portal as the account owner."
+    - "Go to Account Management -> Billing."
+    - "Find the active plan under 'Current Plans' and click 'Cancel Plan'."
+    - "Confirm cancellation and save the status screenshot."

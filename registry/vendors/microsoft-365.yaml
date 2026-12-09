@@ -1,0 +1,27 @@
+id: microsoft-365
+name: Microsoft 365
+category: productivity
+website: https://www.microsoft.com/microsoft-365
+billing_descriptors:
+  - "MICROSOFT*365"
+  - "MSFT *E0"
+  - "MICROSOFT*SUBSCRIPTION"
+  - "MSBILL.INFO"
+email_domains:
+  - microsoft.com
+  - accountprotection.microsoft.com
+checkout_domains:
+  - account.microsoft.com
+cancellation:
+  difficulty: medium
+  direct_url: "https://account.microsoft.com/services"
+  requires_support_contact: false
+  dark_patterns:
+    - retention_discount_maze
+    - hidden_cancel_button
+  notes: "Turning off recurring billing prevents future charges without immediately revoking remaining paid days."
+  steps:
+    - "Sign in at account.microsoft.com/services with the Microsoft account used to purchase."
+    - "Find Microsoft 365 and click 'Manage'."
+    - "Select 'Cancel subscription' (or 'Turn off recurring billing')."
+    - "Scroll past any downgrade or discount offers and confirm cancellation."

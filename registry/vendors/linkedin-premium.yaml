@@ -1,0 +1,24 @@
+id: linkedin-premium
+name: LinkedIn Premium
+category: productivity
+website: https://www.linkedin.com/premium
+billing_descriptors:
+  - "LINKEDIN"
+  - "LINKEDIN PREM"
+  - "LINKEDIN.COM"
+email_domains:
+  - linkedin.com
+checkout_domains:
+  - www.linkedin.com
+cancellation:
+  difficulty: medium
+  direct_url: "https://www.linkedin.com/mypreferences/d/manage-subscription"
+  requires_support_contact: false
+  dark_patterns:
+    - retention_discount_maze
+    - app_store_billing_lock
+  steps:
+    - "Sign in on LinkedIn desktop web and click 'Me' -> 'Settings & Privacy'."
+    - "Go to Account preferences -> Subscriptions & payments -> Manage Premium account."
+    - "Click 'Cancel subscription' and step past the retention offer screens."
+    - "Confirm cancellation."

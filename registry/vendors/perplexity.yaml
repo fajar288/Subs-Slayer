@@ -1,0 +1,21 @@
+id: perplexity
+name: Perplexity Pro
+category: ai-assistant
+website: https://www.perplexity.ai
+billing_descriptors:
+  - "PERPLEXITY"
+  - "PERPLEXITY AI"
+email_domains:
+  - perplexity.ai
+checkout_domains:
+  - www.perplexity.ai
+cancellation:
+  difficulty: easy
+  direct_url: "https://www.perplexity.ai/settings/account"
+  requires_support_contact: false
+  dark_patterns:
+    - app_store_billing_lock
+  steps:
+    - "Open perplexity.ai/settings/account."
+    - "Click 'Manage Subscription' under Perplexity Pro."
+    - "Select 'Cancel Plan' on the Stripe billing portal and confirm."

@@ -1,0 +1,27 @@
+id: nordvpn
+name: NordVPN
+category: security
+website: https://nordvpn.com
+billing_descriptors:
+  - "NORDVPN"
+  - "NORDSEC"
+  - "NORD ACCOUNT"
+email_domains:
+  - nordvpn.com
+  - nordaccount.com
+checkout_domains:
+  - my.nordaccount.com
+cancellation:
+  difficulty: medium
+  direct_url: "https://my.nordaccount.com/billing/subscriptions/"
+  requires_support_contact: false
+  dark_patterns:
+    - retention_discount_maze
+    - hidden_cancel_button
+    - app_store_billing_lock
+  notes: "NordVPN separates 'Cancel auto-renewal' inside the Billing -> Subscriptions tab and shows renewal discount popups."
+  steps:
+    - "Sign in at my.nordaccount.com."
+    - "Open Billing -> Subscriptions."
+    - "Click 'Manage' next to Auto-renewal and choose 'Cancel auto-renewal'."
+    - "Confirm through the retention prompt until auto-renewal shows as disabled."

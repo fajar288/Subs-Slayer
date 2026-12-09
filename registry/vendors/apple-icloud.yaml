@@ -1,0 +1,24 @@
+id: apple-icloud
+name: iCloud+ (Apple)
+category: cloud-storage
+website: https://www.apple.com/icloud/
+billing_descriptors:
+  - "APPLE.COM/BILL"
+  - "ITUNES.COM/BILL"
+  - "APPLE SERVICES"
+email_domains:
+  - apple.com
+  - email.apple.com
+checkout_domains:
+  - reportaproblem.apple.com
+cancellation:
+  difficulty: medium
+  direct_url: "https://support.apple.com/en-us/108318"
+  requires_support_contact: false
+  dark_patterns:
+    - app_store_billing_lock
+  notes: "Downgrading iCloud+ to the free 5 GB tier requires an Apple device or iCloud for Windows; ensure stored backups fit within 5 GB before the billing cycle ends."
+  steps:
+    - "On iPhone/iPad open Settings -> [Your Name] -> iCloud -> Manage Account Storage -> Change Storage Plan."
+    - "Tap 'Downgrade Options' and authenticate with your Apple Account password."
+    - "Select the free 5 GB plan and tap 'Done'."

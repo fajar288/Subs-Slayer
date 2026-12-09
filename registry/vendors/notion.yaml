@@ -1,0 +1,24 @@
+id: notion
+name: Notion
+category: productivity
+website: https://www.notion.so
+billing_descriptors:
+  - "NOTION LABS"
+  - "NOTION.SO"
+  - "NOTION *PLUS"
+email_domains:
+  - notion.so
+  - mail.notion.so
+checkout_domains:
+  - www.notion.so
+cancellation:
+  difficulty: easy
+  direct_url: "https://www.notion.so/my-account"
+  requires_support_contact: false
+  dark_patterns:
+    - app_store_billing_lock
+  notes: "Workspace owner permissions are required to downgrade a paid Notion workspace."
+  steps:
+    - "Open Notion and select 'Settings & members' in the left sidebar."
+    - "Click 'Billing' -> 'Downgrade to Free' or 'Manage plan'."
+    - "Confirm the downgrade; note that extra members or large file uploads may become read-only."

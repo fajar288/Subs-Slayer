@@ -1,0 +1,30 @@
+id: amazon-prime
+name: Amazon Prime
+category: ecommerce
+website: https://www.amazon.com
+billing_descriptors:
+  - "AMAZON PRIME"
+  - "AMZN*PRIME"
+  - "PRIME VIDEO"
+  - "AMAZON.COM*PRIME"
+email_domains:
+  - amazon.com
+  - amazon.co.uk
+  - amazon.de
+  - amazon.co.jp
+checkout_domains:
+  - www.amazon.com
+cancellation:
+  difficulty: hard
+  direct_url: "https://www.amazon.com/mc/pipelines/cancel"
+  requires_support_contact: false
+  dark_patterns:
+    - retention_discount_maze
+    - hidden_cancel_button
+    - forced_pause_instead_of_cancel
+  notes: "Amazon places multiple warning screens, pause options, and benefit-loss prompts between the first cancel click and final confirmation."
+  steps:
+    - "Open Amazon Account & Lists -> Prime Membership."
+    - "Select 'Manage Membership' -> 'Update, cancel and more'."
+    - "Click 'End Membership' and decline pause or reminder alternatives across each step."
+    - "Confirm on the final 'End on [Date]' button and check your email for confirmation."

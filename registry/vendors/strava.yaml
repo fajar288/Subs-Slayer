@@ -1,0 +1,21 @@
+id: strava
+name: Strava Subscription
+category: fitness
+website: https://www.strava.com
+billing_descriptors:
+  - "STRAVA"
+  - "STRAVA.COM"
+email_domains:
+  - strava.com
+checkout_domains:
+  - www.strava.com
+cancellation:
+  difficulty: easy
+  direct_url: "https://www.strava.com/settings/my_account"
+  requires_support_contact: false
+  dark_patterns:
+    - app_store_billing_lock
+  steps:
+    - "Open strava.com/settings/my_account on the web."
+    - "Under 'Membership', click 'Cancel Your Subscription' (or manage via Apple/Google Play if mobile-billed)."
+    - "Confirm cancellation."

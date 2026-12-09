@@ -1,0 +1,25 @@
+id: dropbox
+name: Dropbox
+category: cloud-storage
+website: https://www.dropbox.com
+billing_descriptors:
+  - "DROPBOX"
+  - "DROPBOX.COM"
+  - "DROPBOX*PLUS"
+email_domains:
+  - dropbox.com
+  - dropboxmail.com
+checkout_domains:
+  - www.dropbox.com
+cancellation:
+  difficulty: medium
+  direct_url: "https://www.dropbox.com/account/plan"
+  requires_support_contact: false
+  dark_patterns:
+    - retention_discount_maze
+    - app_store_billing_lock
+  steps:
+    - "Sign in at dropbox.com/account/plan."
+    - "Click 'Cancel plan' at the bottom of the page."
+    - "Select a reason, skip any discount or storage downgrade prompts, and click 'Continue cancelling'."
+    - "Verify the cancellation confirmation email."

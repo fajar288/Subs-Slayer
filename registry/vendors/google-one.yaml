@@ -1,0 +1,24 @@
+id: google-one
+name: Google One
+category: cloud-storage
+website: https://one.google.com
+billing_descriptors:
+  - "GOOGLE *GOOGLE ONE"
+  - "GOOGLE ONE"
+  - "GOOGLE *STORAGE"
+email_domains:
+  - google.com
+checkout_domains:
+  - one.google.com
+  - play.google.com
+cancellation:
+  difficulty: easy
+  direct_url: "https://one.google.com/settings"
+  requires_support_contact: false
+  dark_patterns:
+    - app_store_billing_lock
+  notes: "If your usage exceeds the free 15 GB quota after cancellation, Gmail and Drive uploads may be paused."
+  steps:
+    - "Open one.google.com/settings."
+    - "Select 'Cancel membership' -> 'Cancel'."
+    - "Confirm cancellation; storage reverts at the end of the billing period."

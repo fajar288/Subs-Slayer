@@ -1,0 +1,27 @@
+id: audible
+name: Audible
+category: education
+website: https://www.audible.com
+billing_descriptors:
+  - "AUDIBLE"
+  - "AMZN*AUDIBLE"
+  - "AUDIBLE.COM"
+email_domains:
+  - audible.com
+  - amazon.com
+checkout_domains:
+  - www.audible.com
+cancellation:
+  difficulty: hard
+  direct_url: "https://www.audible.com/account/overview"
+  requires_support_contact: false
+  dark_patterns:
+    - retention_discount_maze
+    - forced_pause_instead_of_cancel
+    - hidden_cancel_button
+  notes: "Unused Audible credits are forfeited when a direct membership ends—spend remaining credits before cancelling."
+  steps:
+    - "Redeem any remaining Audible credits first."
+    - "Sign in on a desktop browser at audible.com/account/overview."
+    - "Click 'Cancel membership' beneath your plan details."
+    - "Decline pause and discount offers across multiple screens until final confirmation."

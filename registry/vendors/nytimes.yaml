@@ -1,0 +1,40 @@
+id: nytimes
+name: The New York Times
+category: news-media
+website: https://www.nytimes.com
+billing_descriptors:
+  - "NYTIMES"
+  - "NYT*NEW YORK TIMES"
+  - "NEW YORK TIMES"
+email_domains:
+  - nytimes.com
+checkout_domains:
+  - myaccount.nytimes.com
+cancellation:
+  difficulty: hard
+  direct_url: "https://myaccount.nytimes.com/seg/subscription"
+  requires_support_contact: true
+  dark_patterns:
+    - requires_phone_or_chat_support
+    - retention_discount_maze
+    - hidden_cancel_button
+  notes: "Depending on billing region or legacy plan, NYTimes may route cancellation through live chat or phone support."
+  steps:
+    - "Open myaccount.nytimes.com/seg/subscription and sign in."
+    - "Look for 'Cancel your subscription' under Subscription Overview."
+    - "If online self-cancel is blocked, open the chat cancellation link or call customer care."
+    - "Decline promotional retention pricing and request written email confirmation."
+  email_template: |
+    Subject: Subscription Cancellation Request - [Your Account Email]
+
+    Hello New York Times Customer Care,
+
+    I am writing to cancel my New York Times digital/print subscription effective immediately (or at the end of my current paid billing cycle) and stop all future recurring charges.
+
+    Account email: [Your Account Email]
+    Full name: [Your Full Name]
+
+    Please send written confirmation of this cancellation.
+
+    Thank you,
+    [Your Full Name]

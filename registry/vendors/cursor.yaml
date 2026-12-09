@@ -1,0 +1,23 @@
+id: cursor
+name: Cursor Pro
+category: ai-assistant
+website: https://www.cursor.com
+billing_descriptors:
+  - "CURSOR"
+  - "ANYSHERE"
+  - "CURSOR.SH"
+email_domains:
+  - cursor.com
+  - cursor.sh
+  - anysphere.inc
+checkout_domains:
+  - www.cursor.com
+cancellation:
+  difficulty: easy
+  direct_url: "https://www.cursor.com/settings"
+  requires_support_contact: false
+  dark_patterns: []
+  steps:
+    - "Sign in at cursor.com/settings."
+    - "Click 'Manage Subscription'."
+    - "Select 'Cancel Plan' in the Stripe billing portal and confirm."

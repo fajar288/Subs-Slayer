@@ -1,0 +1,25 @@
+id: spotify
+name: Spotify Premium
+category: music
+website: https://www.spotify.com
+billing_descriptors:
+  - "SPOTIFY"
+  - "SPOTIFY USA"
+  - "SPOTIFY P"
+email_domains:
+  - spotify.com
+checkout_domains:
+  - www.spotify.com
+cancellation:
+  difficulty: medium
+  direct_url: "https://www.spotify.com/account/overview/"
+  requires_support_contact: false
+  dark_patterns:
+    - retention_discount_maze
+    - app_store_billing_lock
+  notes: "Partner-billed subscriptions (telecom or Apple/Google) must be cancelled through the billing partner."
+  steps:
+    - "Open spotify.com/account/overview and sign in."
+    - "Scroll to 'Your plan' and click 'Change plan'."
+    - "Scroll down to 'Cancel Spotify' and select 'Cancel Premium'."
+    - "Click through the confirmation screens until 'You've canceled your plan' appears."

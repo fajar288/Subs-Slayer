@@ -1,0 +1,22 @@
+id: grammarly
+name: Grammarly Pro
+category: productivity
+website: https://www.grammarly.com
+billing_descriptors:
+  - "GRAMMARLY"
+  - "GRAMMARLY.COM"
+email_domains:
+  - grammarly.com
+checkout_domains:
+  - www.grammarly.com
+cancellation:
+  difficulty: medium
+  direct_url: "https://account.grammarly.com/subscription"
+  requires_support_contact: false
+  dark_patterns:
+    - retention_discount_maze
+    - forced_pause_instead_of_cancel
+  steps:
+    - "Sign in at account.grammarly.com/subscription."
+    - "Click 'Cancel Subscription' at the bottom of the page."
+    - "Decline the pause or discount offers and click 'Continue' until confirmed."

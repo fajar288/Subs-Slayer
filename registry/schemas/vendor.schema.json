@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/fajar288/Subs-Slayer/main/registry/schemas/vendor.schema.json",
+  "title": "SubsSlayer Vendor Playbook",
+  "description": "Schema for community-maintained subscription vendor cancellation playbooks in registry/vendors/*.yaml",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name",
+    "category",
+    "website",
+    "billing_descriptors",
+    "email_domains",
+    "cancellation"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique kebab-case vendor identifier matching the YAML filename (without .yaml)",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "minLength": 2,
+      "maxLength": 80
+    },
+    "name": {
+      "type": "string",
+      "description": "Human-readable service or vendor name",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "category": {
+      "type": "string",
+      "description": "Primary service category for overlap/duplicate subscription detection",
+      "enum": [
+        "ai-assistant",
+        "cloud-storage",
+        "communication",
+        "design",
+        "developer-tools",
+        "ecommerce",
+        "education",
+        "finance",
+        "fitness",
+        "gaming",
+        "music",
+        "news-media",
+        "productivity",
+        "security",
+        "streaming",
+        "other"
+      ]
+    },
+    "website": {
+      "type": "string",
+      "description": "Official vendor homepage URL",
+      "pattern": "^https?://[^\\s/$.?#].[^\\s]*$"
+    },
+    "billing_descriptors": {
+      "type": "array",
+      "description": "Known merchant descriptor prefixes or patterns shown on bank/card statements",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 2
+      }
+    },
+    "email_domains": {
+      "type": "array",
+      "description": "Sender domains used for billing receipts and trial confirmations",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$"
+      }
+    },
+    "checkout_domains": {
+      "type": "array",
+      "description": "Optional checkout or billing portal domains monitored by the browser extension",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$"
+      }
+    },
+    "cancellation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "difficulty",
+        "requires_support_contact",
+        "steps"
+      ],
+      "properties": {
+        "difficulty": {
+          "type": "string",
+          "enum": ["easy", "medium", "hard"]
+        },
+        "direct_url": {
+          "type": ["string", "null"],
+          "description": "Direct URL to subscription management or cancellation page",
+          "pattern": "^https?://[^\\s/$.?#].[^\\s]*$"
+        },
+        "requires_support_contact": {
+          "type": "boolean"
+        },
+        "dark_patterns": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "hidden_cancel_button",
+              "retention_discount_maze",
+              "requires_phone_or_chat_support",
+              "early_termination_fee",
+              "forced_pause_instead_of_cancel",
+              "no_email_confirmation",
+              "app_store_billing_lock",
+              "account_deletion_required",
+              "cooling_off_delay"
+            ]
+          }
+        },
+        "notes": {
+          "type": ["string", "null"]
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 3
+          }
+        },
+        "email_template": {
+          "type": ["string", "null"]
+        }
+      }
+    }
+  }
+}

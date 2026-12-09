@@ -1,0 +1,16 @@
+{
+  "name": "subsslayer-monorepo",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Local-first, privacy-by-architecture subscription & dark-pattern slayer",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/fajar288/Subs-Slayer.git"
+  },
+  "scripts": {
+    "rust:test": "cargo test --workspace",
+    "rust:clippy": "cargo clippy --workspace --all-targets -- -D warnings",
+    "rust:deny": "cargo deny check"
+  }
+}

@@ -1,0 +1,23 @@
+id: figma
+name: Figma
+category: design
+website: https://www.figma.com
+billing_descriptors:
+  - "FIGMA"
+  - "FIGMA.COM"
+  - "FIGMA INC"
+email_domains:
+  - figma.com
+checkout_domains:
+  - www.figma.com
+cancellation:
+  difficulty: medium
+  direct_url: "https://www.figma.com/files"
+  requires_support_contact: false
+  dark_patterns:
+    - retention_discount_maze
+  notes: "Removing paid seats separately from cancelling a team plan is important; unused full seats can still trigger true-up billing unless downgraded to viewer."
+  steps:
+    - "Open Figma as a team or organization admin and go to Admin -> Billing."
+    - "Review all paid Design/FigJam seats and downgrade unneeded editors to Viewer."
+    - "Click 'Cancel plan' under Plan settings and complete the confirmation dialog."

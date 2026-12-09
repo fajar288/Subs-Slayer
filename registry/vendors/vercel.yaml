@@ -1,0 +1,21 @@
+id: vercel
+name: Vercel Pro
+category: developer-tools
+website: https://vercel.com
+billing_descriptors:
+  - "VERCEL"
+  - "VERCEL INC"
+email_domains:
+  - vercel.com
+checkout_domains:
+  - vercel.com
+cancellation:
+  difficulty: easy
+  direct_url: "https://vercel.com/dashboard"
+  requires_support_contact: false
+  dark_patterns: []
+  notes: "Transfer or remove paid team seats and add-ons before downgrading to Hobby."
+  steps:
+    - "Open the Vercel team dashboard and go to Settings -> Billing."
+    - "Scroll to 'Plan' and click 'Downgrade to Hobby'."
+    - "Confirm the downgrade."

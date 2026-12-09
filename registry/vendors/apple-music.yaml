@@ -1,0 +1,22 @@
+id: apple-music
+name: Apple Music
+category: music
+website: https://music.apple.com
+billing_descriptors:
+  - "APPLE.COM/BILL"
+  - "APPLE MUSIC"
+email_domains:
+  - apple.com
+  - email.apple.com
+checkout_domains:
+  - music.apple.com
+cancellation:
+  difficulty: easy
+  direct_url: "https://music.apple.com/account/settings"
+  requires_support_contact: false
+  dark_patterns:
+    - app_store_billing_lock
+  steps:
+    - "Open Apple Account Subscriptions on iPhone/iPad, Mac, or music.apple.com."
+    - "Select Apple Music."
+    - "Click 'Cancel Subscription' and confirm."

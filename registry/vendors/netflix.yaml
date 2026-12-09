@@ -1,0 +1,25 @@
+id: netflix
+name: Netflix
+category: streaming
+website: https://www.netflix.com
+billing_descriptors:
+  - "NETFLIX.COM"
+  - "NETFLIX *866"
+  - "NETFLIX"
+email_domains:
+  - netflix.com
+  - mailer.netflix.com
+checkout_domains:
+  - www.netflix.com
+cancellation:
+  difficulty: easy
+  direct_url: "https://www.netflix.com/cancelplan"
+  requires_support_contact: false
+  dark_patterns:
+    - app_store_billing_lock
+  notes: "If billed through Apple, Google Play, or a mobile carrier bundle, cancellation must be performed on that third-party billing platform."
+  steps:
+    - "Sign in to Netflix and open Account settings."
+    - "Select 'Manage Membership' or go directly to netflix.com/cancelplan."
+    - "Click 'Finish Cancellation' to confirm."
+    - "Verify your email for cancellation confirmation and remaining access date."

@@ -1,0 +1,22 @@
+id: jetbrains
+name: JetBrains All Products / IDE
+category: developer-tools
+website: https://www.jetbrains.com
+billing_descriptors:
+  - "JETBRAINS"
+  - "JETBRAINS AMERICAS"
+  - "JETBRAINS S.R.O."
+email_domains:
+  - jetbrains.com
+checkout_domains:
+  - account.jetbrains.com
+  - www.jetbrains.com
+cancellation:
+  difficulty: easy
+  direct_url: "https://account.jetbrains.com/licenses"
+  requires_support_contact: false
+  dark_patterns: []
+  steps:
+    - "Sign in at account.jetbrains.com/licenses."
+    - "Click the active subscription license."
+    - "Select 'Cancel subscription' (or turn off auto-renewal) and confirm."

@@ -1,0 +1,23 @@
+id: xbox-game-pass
+name: Xbox Game Pass
+category: gaming
+website: https://www.xbox.com/xbox-game-pass
+billing_descriptors:
+  - "MICROSOFT*XBOX"
+  - "XBOX GAME PASS"
+  - "MSBILL.INFO"
+email_domains:
+  - microsoft.com
+  - xbox.com
+checkout_domains:
+  - account.microsoft.com
+cancellation:
+  difficulty: easy
+  direct_url: "https://account.microsoft.com/services"
+  requires_support_contact: false
+  dark_patterns:
+    - retention_discount_maze
+  steps:
+    - "Sign in at account.microsoft.com/services."
+    - "Find Xbox Game Pass and click 'Manage'."
+    - "Click 'Cancel subscription' or 'Turn off recurring billing' and confirm."
