@@ -1,10 +1,12 @@
 import { browser } from "wxt/browser";
 import { defineContentScript } from "wxt/utils/define-content-script";
+import { ShadowDarkPatternBanner } from "../src/banner/dark-pattern-banner";
 import { scanDocumentForDetection } from "../src/detector/dom-scanner";
 import {
   detectCheckoutOrTrialPage,
   type PageDetectionResult,
 } from "../src/detector/trial-detector";
+import { sendExtensionMessage } from "../src/messaging/client";
 import type { ExtensionMessage } from "../src/messaging/protocol";
 import { getCachedVendors } from "../src/registry/vendor-cache";
 import { createBrowserStorageAdapter } from "../src/types/storage";
@@ -14,6 +16,10 @@ export default defineContentScript({
   runAt: "document_idle",
   async main() {
     const storage = createBrowserStorageAdapter(browser.storage.local);
+    const banner = new ShadowDarkPatternBanner({
+      onTrackTrial: (payload) =>
+        sendExtensionMessage({ type: "TRACK_TRIAL", payload }),
+    });
     let lastEvaluatedUrl = "";
     let latestDetection: PageDetectionResult | null = null;
     let debounceTimer: ReturnType<typeof setTimeout> | null = null;
@@ -34,6 +40,7 @@ export default defineContentScript({
 
       lastEvaluatedUrl = currentUrl;
       latestDetection = result;
+      banner.update(result);
 
       try {
         await browser.runtime.sendMessage({

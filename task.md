@@ -95,8 +95,8 @@
 - [x] Implement secure pairing client to `127.0.0.1` Tauri Local Bridge + offline queue in `browser.storage.local` when desktop app is closed
 
 ### 4.2 Extension UI (`ui-ux-pro-max` → `antislop`)
-- [ ] **Stage A (`ui-ux-pro-max`):** Design and build the **Extension Popup UI** (connection status, 1-click "Track Trial in SubsSlayer" form, pending sync queue) and **Shadow DOM Dark-Pattern Warning Banner** (non-intrusive checkout warning)
-- [ ] **Stage B (`antislop`):** Run `antislop` audit on both the Popup UI and Shadow DOM injected banner (contrast over arbitrary host sites, keyboard Escape dismissal, zero layout shift, crisp non-hype copywriting), publish audit review, and clean up findings
+- [x] **Stage A (`ui-ux-pro-max`):** Design and build the **Extension Popup UI** (connection status, 1-click "Track Trial in SubsSlayer" form, pending sync queue) and **Shadow DOM Dark-Pattern Warning Banner** (non-intrusive checkout warning)
+- [x] **Stage B (`antislop`):** Run `antislop` audit on both the Popup UI and Shadow DOM injected banner (contrast over arbitrary host sites, keyboard Escape dismissal, zero layout shift, crisp non-hype copywriting), publish audit review, and clean up findings
 
 ---
 
