@@ -11,5 +11,5 @@ pub use playbook::{
     CancellationDifficulty, CancellationInfo, DarkPattern, VendorCategory, VendorPlaybook,
 };
 pub use source::{Source, SourceKind};
-pub use subscription::{BillingCycle, Subscription, SubscriptionStatus};
+pub use subscription::{BillingCycle, NewSubscription, Subscription, SubscriptionStatus};
 pub use transaction::Transaction;

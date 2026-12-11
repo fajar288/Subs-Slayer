@@ -31,24 +31,24 @@
 ---
 
 ## Phase 2: Data Ingestion & Detection Engine (`crates/subsslayer-core`)
-- [ ] **CSV / OFX Bank Importer:**
-  - [ ] Implement `BankParser` trait for modular parsers
-  - [ ] Build flexible CSV parser (`csv` crate) with custom column mapping & saved bank profiles
-  - [ ] Support global date formats (`YYYY-MM-DD`, `DD/MM/YYYY`, `MM/DD/YYYY`) and decimal separators (`.` vs `,`)
-  - [ ] Add OFX/QFX basic transaction parser
-- [ ] **Email Receipt & Free Trial Scanner (Read-Only):**
-  - [ ] Build local `.eml` and `.mbox` parser using `mail-parser`
-  - [ ] Build TLS `async-imap` client using read-only mailbox selection (`EXAMINE`) and `BODY.PEEK[]` (never alters unread flags)
-  - [ ] Add targeted IMAP search filters (`trial`, `receipt`, `invoice`, `renewal`, `subscription`) and structured extraction for vendor, amount, currency, and next billing/trial-end date
-- [ ] **Normalization & Detection Engine:**
-  - [ ] Build merchant text cleaner + `billing_descriptors` matcher (`strsim` Jaro-Winkler / Levenshtein + exact prefix)
-  - [ ] Implement interval clustering detector (weekly, monthly, quarterly, annual with weekend/holiday drift tolerance)
-  - [ ] Implement **Price-Creep Detector** (flag `> 3%` price increases against historical cycle average)
-  - [ ] Implement **Overlap / Duplicate Category Detector** (e.g., multiple active `cloud-storage` or `ai-assistant` plans)
-- [ ] **Alerts & Calendar:**
-  - [ ] Implement renewal & trial-end alert scheduler (customizable H-3 / H-1 rules)
-  - [ ] Implement `.ics` calendar file generator for 1-click calendar export
-- [ ] Write comprehensive unit & integration tests with **synthetic** CSV/EML fixtures (`cargo test`, `cargo clippy`, `cargo deny check`)
+- [x] **CSV / OFX Bank Importer:**
+  - [x] Implement `BankParser` trait for modular parsers
+  - [x] Build flexible CSV parser (`csv` crate) with custom column mapping & saved bank profiles
+  - [x] Support global date formats (`YYYY-MM-DD`, `DD/MM/YYYY`, `MM/DD/YYYY`) and decimal separators (`.` vs `,`)
+  - [x] Add OFX/QFX basic transaction parser
+- [x] **Email Receipt & Free Trial Scanner (Read-Only):**
+  - [x] Build local `.eml` and `.mbox` parser using `mail-parser`
+  - [x] Build TLS `async-imap` client using read-only mailbox selection (`EXAMINE`) and `BODY.PEEK[]` (never alters unread flags)
+  - [x] Add targeted IMAP search filters (`trial`, `receipt`, `invoice`, `renewal`, `subscription`) and structured extraction for vendor, amount, currency, and next billing/trial-end date
+- [x] **Normalization & Detection Engine:**
+  - [x] Build merchant text cleaner + `billing_descriptors` matcher (`strsim` Jaro-Winkler / Levenshtein + exact prefix)
+  - [x] Implement interval clustering detector (weekly, monthly, quarterly, annual with weekend/holiday drift tolerance)
+  - [x] Implement **Price-Creep Detector** (flag `> 3%` price increases against historical cycle average)
+  - [x] Implement **Overlap / Duplicate Category Detector** (e.g., multiple active `cloud-storage` or `ai-assistant` plans)
+- [x] **Alerts & Calendar:**
+  - [x] Implement renewal & trial-end alert scheduler (customizable H-3 / H-1 rules)
+  - [x] Implement `.ics` calendar file generator for 1-click calendar export
+- [x] Write comprehensive unit & integration tests with **synthetic** CSV/EML fixtures (`cargo test`, `cargo clippy`, `cargo deny check`)
 
 ---
 

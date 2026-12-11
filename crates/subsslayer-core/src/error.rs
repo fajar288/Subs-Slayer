@@ -23,6 +23,10 @@ pub enum SubsSlayerError {
     #[error("keychain error: {0}")]
     Keychain(#[from] KeychainError),
 
+    /// Bank statement or email ingestion/parsing failure.
+    #[error("ingestion error: {0}")]
+    Ingestion(#[from] IngestionError),
+
     /// Standard filesystem I/O failure.
     #[error("i/o error: {0}")]
     Io(#[from] std::io::Error),
@@ -117,4 +121,32 @@ pub enum KeychainError {
 
     #[error("failed to generate or format secret: {0}")]
     KeyFormat(String),
+}
+
+/// Errors raised while parsing bank statements (CSV/OFX) or scanning emails (EML/MBOX/IMAP).
+#[derive(Debug, Error)]
+pub enum IngestionError {
+    #[error("invalid ingestion configuration: {0}")]
+    InvalidConfig(String),
+
+    #[error("CSV parsing failed at row {row}: {reason}")]
+    CsvParse { row: usize, reason: String },
+
+    #[error("missing required column '{column}' in statement header")]
+    MissingColumn { column: String },
+
+    #[error("invalid date '{raw}' for expected format {expected}")]
+    InvalidDate { raw: String, expected: String },
+
+    #[error("invalid monetary amount '{raw}': {reason}")]
+    InvalidAmount { raw: String, reason: String },
+
+    #[error("OFX/QFX parsing failed: {0}")]
+    OfxParse(String),
+
+    #[error("email message parsing failed: {0}")]
+    EmailParse(String),
+
+    #[error("IMAP read-only scan failed: {0}")]
+    Imap(String),
 }
