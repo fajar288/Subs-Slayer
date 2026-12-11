@@ -131,12 +131,44 @@ pub fn lock_vault(state: State<'_, Arc<AppState>>) -> AppResult<VaultStatusDto> 
 }
 
 #[tauri::command]
+pub fn list_sources(state: State<'_, Arc<AppState>>) -> AppResult<Vec<Source>> {
+    state.with_db(|db| Ok(db.list_sources()?))
+}
+
+#[tauri::command]
+pub fn set_base_currency(
+    state: State<'_, Arc<AppState>>,
+    base_currency: String,
+) -> AppResult<VaultStatusDto> {
+    let currency = Currency::new(&base_currency)?;
+    let now = Timestamp::now();
+    state.with_db(|db| {
+        db.set_setting(SETTING_BASE_CURRENCY, currency.as_str(), now)?;
+        Ok(())
+    })?;
+    build_vault_status(&state)
+}
+
+#[tauri::command]
 pub fn inspect_csv_file_headers(
     path: String,
     delimiter: Option<u8>,
     skip_rows: Option<usize>,
 ) -> AppResult<Vec<String>> {
     let bytes = fs::read(&path)?;
+    Ok(inspect_csv_headers(
+        &bytes,
+        delimiter.unwrap_or(b','),
+        skip_rows.unwrap_or(0),
+    )?)
+}
+
+#[tauri::command]
+pub fn inspect_csv_bytes(
+    bytes: Vec<u8>,
+    delimiter: Option<u8>,
+    skip_rows: Option<usize>,
+) -> AppResult<Vec<String>> {
     Ok(inspect_csv_headers(
         &bytes,
         delimiter.unwrap_or(b','),
@@ -153,18 +185,18 @@ pub fn import_csv_transactions(
     dry_run: bool,
 ) -> AppResult<StatementImportResult> {
     let bytes = fs::read(&path)?;
-    let parser = CsvBankParser::new(profile.clone());
-    let config_json = serde_json::to_value(&profile)
-        .map_err(|err| AppError::BadRequest(format!("invalid CSV profile JSON: {err}")))?;
-    import_statement_bytes(
-        &state,
-        &parser,
-        SourceKind::CsvProfile,
-        &source_label,
-        Some(config_json),
-        &bytes,
-        dry_run,
-    )
+    import_csv_bytes_core(&state, &source_label, &bytes, profile, dry_run)
+}
+
+#[tauri::command]
+pub fn import_csv_bytes(
+    state: State<'_, Arc<AppState>>,
+    source_label: String,
+    bytes: Vec<u8>,
+    profile: CsvBankProfile,
+    dry_run: bool,
+) -> AppResult<StatementImportResult> {
+    import_csv_bytes_core(&state, &source_label, &bytes, profile, dry_run)
 }
 
 #[tauri::command]
@@ -176,17 +208,18 @@ pub fn import_ofx_transactions(
     dry_run: bool,
 ) -> AppResult<StatementImportResult> {
     let bytes = fs::read(&path)?;
-    let currency = Currency::new(&default_currency)?;
-    let parser = OfxBankParser::new(currency);
-    import_statement_bytes(
-        &state,
-        &parser,
-        SourceKind::OfxImport,
-        &source_label,
-        None,
-        &bytes,
-        dry_run,
-    )
+    import_ofx_bytes_core(&state, &source_label, &bytes, &default_currency, dry_run)
+}
+
+#[tauri::command]
+pub fn import_ofx_bytes(
+    state: State<'_, Arc<AppState>>,
+    source_label: String,
+    bytes: Vec<u8>,
+    default_currency: String,
+    dry_run: bool,
+) -> AppResult<StatementImportResult> {
+    import_ofx_bytes_core(&state, &source_label, &bytes, &default_currency, dry_run)
 }
 
 #[tauri::command]
@@ -200,6 +233,19 @@ pub fn scan_local_email_file(
         .read()
         .map_err(|_| AppError::Internal("playbook lock poisoned".to_owned()))?;
     scan_email_bytes_by_extension(Path::new(&path), &bytes, &registry)
+}
+
+#[tauri::command]
+pub fn scan_local_email_bytes(
+    state: State<'_, Arc<AppState>>,
+    file_name: String,
+    bytes: Vec<u8>,
+) -> AppResult<Vec<ExtractedEmailFinding>> {
+    let registry = state
+        .playbooks
+        .read()
+        .map_err(|_| AppError::Internal("playbook lock poisoned".to_owned()))?;
+    scan_email_bytes_by_extension(Path::new(&file_name), &bytes, &registry)
 }
 
 #[tauri::command]
@@ -516,7 +562,146 @@ pub fn regenerate_pairing_token(state: State<'_, Arc<AppState>>) -> AppResult<Pa
     })
 }
 
+#[tauri::command]
+pub fn export_vault_backup_json(
+    state: State<'_, Arc<AppState>>,
+    output_path: Option<String>,
+) -> AppResult<String> {
+    let json = state.with_db(|db| export_vault_backup_json_core(db))?;
+    if let Some(path) = output_path.as_deref().map(str::trim).filter(|p| !p.is_empty()) {
+        fs::write(path, json.as_bytes())?;
+    }
+    Ok(json)
+}
+
+#[tauri::command]
+pub fn write_binary_file(path: String, base64_data: String) -> AppResult<()> {
+    let trimmed = path.trim();
+    if trimmed.is_empty() {
+        return Err(AppError::BadRequest("output path cannot be empty".to_owned()));
+    }
+    let bytes = decode_standard_base64(&base64_data)?;
+    fs::write(trimmed, bytes)?;
+    Ok(())
+}
+
 // --- Pure testable core helpers ---
+
+fn import_csv_bytes_core(
+    state: &AppState,
+    source_label: &str,
+    bytes: &[u8],
+    profile: CsvBankProfile,
+    dry_run: bool,
+) -> AppResult<StatementImportResult> {
+    let parser = CsvBankParser::new(profile.clone());
+    let config_json = serde_json::to_value(&profile)
+        .map_err(|err| AppError::BadRequest(format!("invalid CSV profile JSON: {err}")))?;
+    import_statement_bytes(
+        state,
+        &parser,
+        SourceKind::CsvProfile,
+        source_label,
+        Some(config_json),
+        bytes,
+        dry_run,
+    )
+}
+
+fn import_ofx_bytes_core(
+    state: &AppState,
+    source_label: &str,
+    bytes: &[u8],
+    default_currency: &str,
+    dry_run: bool,
+) -> AppResult<StatementImportResult> {
+    let currency = Currency::new(default_currency)?;
+    let parser = OfxBankParser::new(currency);
+    import_statement_bytes(
+        state,
+        &parser,
+        SourceKind::OfxImport,
+        source_label,
+        None,
+        bytes,
+        dry_run,
+    )
+}
+
+pub fn export_vault_backup_json_core(db: &Database) -> AppResult<String> {
+    #[derive(Serialize)]
+    struct VaultBackupPayload {
+        schema_version: u32,
+        exported_at: String,
+        base_currency: String,
+        currency_rates: BTreeMap<String, f64>,
+        sources: Vec<Source>,
+        subscriptions: Vec<Subscription>,
+        alert_rules: Vec<AlertRule>,
+    }
+
+    let rates_dto = read_currency_rates_from_db(db)?;
+    let payload = VaultBackupPayload {
+        schema_version: db.schema_version()?,
+        exported_at: Timestamp::now().to_string(),
+        base_currency: rates_dto.base_currency,
+        currency_rates: rates_dto.rates,
+        sources: db.list_sources()?,
+        subscriptions: db.list_subscriptions(None)?,
+        alert_rules: db.list_alert_rules()?,
+    };
+    serde_json::to_string_pretty(&payload)
+        .map_err(|err| AppError::Internal(format!("failed to serialize backup JSON: {err}")))
+}
+
+pub fn decode_standard_base64(input: &str) -> AppResult<Vec<u8>> {
+    let raw = input
+        .split_once(',')
+        .map(|(_, data)| data)
+        .unwrap_or(input);
+    let filtered: Vec<u8> = raw
+        .bytes()
+        .filter(|b| !b.is_ascii_whitespace())
+        .collect();
+    if filtered.is_empty() || !filtered.len().is_multiple_of(4) {
+        return Err(AppError::BadRequest("invalid base64 payload".to_owned()));
+    }
+
+    let mut out = Vec::with_capacity((filtered.len() / 4) * 3);
+    for chunk in filtered.as_chunks::<4>().0 {
+        let mut vals = [0u8; 4];
+        let mut pad = 0usize;
+        for (idx, &byte) in chunk.iter().enumerate() {
+            if byte == b'=' {
+                if idx < 2 {
+                    return Err(AppError::BadRequest("invalid base64 padding".to_owned()));
+                }
+                pad += 1;
+                vals[idx] = 0;
+            } else {
+                if pad > 0 {
+                    return Err(AppError::BadRequest("invalid base64 padding position".to_owned()));
+                }
+                vals[idx] = match byte {
+                    b'A'..=b'Z' => byte - b'A',
+                    b'a'..=b'z' => byte - b'a' + 26,
+                    b'0'..=b'9' => byte - b'0' + 52,
+                    b'+' => 62,
+                    b'/' => 63,
+                    _ => return Err(AppError::BadRequest("invalid base64 character".to_owned())),
+                };
+            }
+        }
+        out.push((vals[0] << 2) | (vals[1] >> 4));
+        if pad < 2 {
+            out.push((vals[1] << 4) | (vals[2] >> 2));
+        }
+        if pad == 0 {
+            out.push((vals[2] << 6) | vals[3]);
+        }
+    }
+    Ok(out)
+}
 
 pub fn build_vault_status(state: &AppState) -> AppResult<VaultStatusDto> {
     let unlocked = state.is_unlocked()?;

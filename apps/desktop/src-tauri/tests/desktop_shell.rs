@@ -10,8 +10,8 @@ use subsslayer_core::storage::Database;
 use subsslayer_desktop_lib::bridge::{TrackTrialRequest, start_pairing_bridge};
 use subsslayer_desktop_lib::commands::{
     UpsertSubscriptionInput, complete_onboarding_with_store, compute_dashboard_analytics_core,
-    import_statement_bytes, parse_frankfurter_rates_json, regenerate_pairing_token_with_store,
-    upsert_subscription_core,
+    decode_standard_base64, export_vault_backup_json_core, import_statement_bytes,
+    parse_frankfurter_rates_json, regenerate_pairing_token_with_store, upsert_subscription_core,
 };
 use subsslayer_desktop_lib::notifications::prepare_due_notifications;
 use subsslayer_desktop_lib::state::{AppState, SETTING_CURRENCY_RATES, load_default_playbooks};
@@ -248,6 +248,12 @@ fn onboarding_csv_import_subscription_crud_and_analytics_work_end_to_end() {
         Some(48_000)
     );
 
+    // Export JSON backup snapshot (no plaintext secrets)
+    let backup_json = state.with_db(|db| export_vault_backup_json_core(db)).unwrap();
+    let parsed_backup: serde_json::Value = serde_json::from_str(&backup_json).unwrap();
+    assert_eq!(parsed_backup["base_currency"], "USD");
+    assert_eq!(parsed_backup["subscriptions"].as_array().unwrap().len(), 2);
+
     // Slay & delete subscription
     state
         .with_db(|db| {
@@ -258,4 +264,11 @@ fn onboarding_csv_import_subscription_crud_and_analytics_work_end_to_end() {
             Ok(())
         })
         .unwrap();
+}
+
+#[test]
+fn decodes_standard_and_data_url_base64_payloads() {
+    let raw = decode_standard_base64("data:image/png;base64,U3Vic1NsYXllcg==").unwrap();
+    assert_eq!(raw, b"SubsSlayer");
+    assert!(decode_standard_base64("not-valid!").is_err());
 }

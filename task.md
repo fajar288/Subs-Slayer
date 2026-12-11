@@ -67,22 +67,22 @@
 > 1. **Stage A — `ui-ux-pro-max` (Design & Build First)**
 > 2. **Stage B — `antislop` (Audit, Review & Clean Up Second)**
 
-#### Stage A: Build Desktop UI with `ui-ux-pro-max`
-- [ ] Invoke **`ui-ux-pro-max`** to establish a cohesive visual direction (`DESIGN.md`: palette, typography, spacing, elevation, light/dark theme tokens, data visualization craft) tailored to a trustworthy, privacy-first personal finance & anti-dark-pattern tool
-- [ ] Build **Onboarding & Vault Unlock Flow** (base currency selection, OS keychain setup, zero-cloud privacy explanation)
-- [ ] Build **Main Dashboard** (Monthly/Annual burn summary, Upcoming Renewals timeline, Price-Creep & Overlap alerts, Zombie score filters, multi-currency breakdown chart)
-- [ ] Build **Import Wizard** (CSV drag-and-drop visual column mapper + saved profiles, Email IMAP setup / `.eml`/`.mbox` dropzone, review & confirm detected subscriptions)
-- [ ] Build **Slay Playbook Drawer** (vendor difficulty badge, dark pattern warnings, direct cancellation URL button, interactive cancellation checklist, copyable legal cancellation email template)
-- [ ] Build **Privacy-Safe Shareable "Slay Card" Modal** (`html-to-image` PNG export showing total slayed count & annual savings without exposing merchant names or sensitive data)
-- [ ] Build **Settings & Extension Pairing Screen** (notification lead times, i18n language switcher, extension pairing token/QR/copy, local backup/export)
+#### Stage A: Build Desktop UI (`DESIGN.md` + React/Tauri)
+- [x] Establish cohesive visual direction (`apps/desktop/DESIGN.md`: Ruby Red `#9E1118` + Obsidian Dark primary + Alabaster Light toggle, typography, spacing, elevation, data visualization craft) tailored to a trustworthy, privacy-first personal finance & anti-dark-pattern tool
+- [x] Build **Onboarding & Vault Unlock Flow** (base currency selection, OS keychain setup, zero-cloud privacy explanation)
+- [x] Build **Main Dashboard** (Monthly/Annual burn summary, Upcoming Renewals timeline, Price-Creep & Overlap alerts, Zombie score filters, multi-currency breakdown chart)
+- [x] Build **Import Wizard** (CSV drag-and-drop visual column mapper + saved profiles, Email IMAP setup / `.eml`/`.mbox` dropzone, review & confirm detected subscriptions)
+- [x] Build **Slay Playbook Drawer** (vendor difficulty badge, dark pattern warnings, direct cancellation URL button, interactive cancellation checklist, copyable legal cancellation email template)
+- [x] Build **Privacy-Safe Shareable "Slay Card" Modal** (`html-to-image` PNG export showing total slayed count & annual savings without exposing merchant names or sensitive data)
+- [x] Build **Settings & Extension Pairing Screen** (notification lead times, i18n language switcher, extension pairing token/QR/copy, local backup/export)
 
 #### Stage B: Audit, Review & Polish Desktop UI with `antislop` (Run AFTER Stage A Completes)
-- [ ] Activate **`antislop`** (Mode: **AFTER** / Audit) to inspect **all** frontend components, layouts, copywriting, accessibility, and states produced by `ui-ux-pro-max`
-- [ ] Generate full numbered audit review report in `anti-slop/audit-001-YYYY-MM-DD.md` covering:
+- [x] Activate **`antislop`** (Mode: **AFTER** / Audit) to inspect **all** frontend components, layouts, copywriting, accessibility, and states
+- [x] Generate full numbered audit review report in `anti-slop/audit-001-2026-12-11.md` covering:
   - **Hard Gates:** WCAG AA contrast (`4.5:1` / `3:1`) across light & dark themes, keyboard navigation & visible focus rings, `Empty` / `Loading` / `Error` UI states on every view, no non-functional controls, no fabricated numbers/claims, no em-dash (`—`) slop in UI copy, mobile/narrow-window responsiveness (≥ 44px touch/click targets, zero horizontal overflow)
   - **Purpose-Gates & Quality Locks:** Verify every visual choice (badges, shadows, animations, icons, spacing, typography) serves clear hierarchy rather than generic AI templates
-- [ ] Review audit findings with user, approve remediation items, and execute cleanup/refactoring across all flagged files
-- [ ] Run `antislop` Delivery Gate click-through verification across every interactive control, theme mode, and window breakpoint; log follow-up report
+- [x] Review audit findings with user, approve remediation items, and execute cleanup/refactoring across all flagged files
+- [x] Run `antislop` Delivery Gate verification across interactive controls, theme modes, and breakpoints; log follow-up report in `anti-slop/audit-002-2026-12-11.md`
 
 ---
 

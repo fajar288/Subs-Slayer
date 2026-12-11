@@ -56,10 +56,16 @@ pub fn run() {
             commands::complete_onboarding,
             commands::unlock_vault,
             commands::lock_vault,
+            commands::list_sources,
+            commands::set_base_currency,
             commands::inspect_csv_file_headers,
+            commands::inspect_csv_bytes,
             commands::import_csv_transactions,
+            commands::import_csv_bytes,
             commands::import_ofx_transactions,
+            commands::import_ofx_bytes,
             commands::scan_local_email_file,
+            commands::scan_local_email_bytes,
             commands::save_imap_source,
             commands::scan_imap_source,
             commands::list_subscriptions,
@@ -79,6 +85,8 @@ pub fn run() {
             commands::update_currency_rates_online,
             commands::get_pairing_info,
             commands::regenerate_pairing_token,
+            commands::export_vault_backup_json,
+            commands::write_binary_file,
         ])
         .run(tauri::generate_context!())
         .expect("error while running SubsSlayer Tauri application");
