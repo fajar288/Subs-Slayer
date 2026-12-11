@@ -16,6 +16,13 @@
     "desktop:build": "pnpm --filter @subsslayer/desktop build",
     "desktop:typecheck": "pnpm --filter @subsslayer/desktop typecheck",
     "desktop:lint": "pnpm --filter @subsslayer/desktop lint",
-    "desktop:test": "pnpm --filter @subsslayer/desktop test"
+    "desktop:test": "pnpm --filter @subsslayer/desktop test",
+    "extension:dev": "pnpm --filter @subsslayer/extension dev",
+    "extension:build": "pnpm --filter @subsslayer/extension build",
+    "extension:build:firefox": "pnpm --filter @subsslayer/extension build:firefox",
+    "extension:build:edge": "pnpm --filter @subsslayer/extension build:edge",
+    "extension:typecheck": "pnpm --filter @subsslayer/extension typecheck",
+    "extension:lint": "pnpm --filter @subsslayer/extension lint",
+    "extension:test": "pnpm --filter @subsslayer/extension test"
   }
 }

@@ -89,10 +89,10 @@
 ## Phase 4: Browser Extension (`apps/extension` — WXT Manifest V3)
 
 ### 4.1 Extension Core Logic
-- [ ] Scaffold `apps/extension` using **WXT** (`wxt.config.ts`, React + TypeScript + Tailwind CSS) targeting Chrome, Firefox, and Edge
-- [ ] Implement background worker to cache/sync `registry/vendors` metadata locally (zero browsing-history transmission)
-- [ ] Implement checkout / free-trial page detector (URL patterns, domain match, trial keyword heuristics)
-- [ ] Implement secure pairing client to `127.0.0.1` Tauri Local Bridge + offline queue in `browser.storage.local` when desktop app is closed
+- [x] Scaffold `apps/extension` using **WXT** (`wxt.config.ts`, React + TypeScript + Tailwind CSS) targeting Chrome, Firefox, and Edge
+- [x] Implement background worker to cache/sync `registry/vendors` metadata locally (zero browsing-history transmission)
+- [x] Implement checkout / free-trial page detector (URL patterns, domain match, trial keyword heuristics)
+- [x] Implement secure pairing client to `127.0.0.1` Tauri Local Bridge + offline queue in `browser.storage.local` when desktop app is closed
 
 ### 4.2 Extension UI (`ui-ux-pro-max` → `antislop`)
 - [ ] **Stage A (`ui-ux-pro-max`):** Design and build the **Extension Popup UI** (connection status, 1-click "Track Trial in SubsSlayer" form, pending sync queue) and **Shadow DOM Dark-Pattern Warning Banner** (non-intrusive checkout warning)
