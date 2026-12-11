@@ -150,6 +150,46 @@ impl Database {
             })
     }
 
+    /// Lists all configured [`Source`] records ordered by creation time descending.
+    pub fn list_sources(&self) -> Result<Vec<Source>> {
+        let mut stmt = self
+            .conn
+            .prepare(
+                "SELECT id, kind, label, config_json, last_synced_at, created_at FROM sources ORDER BY created_at DESC",
+            )
+            .map_err(StorageError::Sqlite)?;
+        let mut rows = stmt.query([]).map_err(StorageError::Sqlite)?;
+        let mut out = Vec::new();
+        while let Some(row) = rows.next().map_err(StorageError::Sqlite)? {
+            let kind_raw: String = row.get(1).map_err(StorageError::Sqlite)?;
+            let config_raw: Option<String> = row.get(3).map_err(StorageError::Sqlite)?;
+            let last_synced_raw: Option<String> = row.get(4).map_err(StorageError::Sqlite)?;
+            let created_raw: String = row.get(5).map_err(StorageError::Sqlite)?;
+            let kind = SourceKind::parse(&kind_raw).ok_or_else(|| StorageError::InvalidRowData {
+                table: "sources",
+                column: "kind",
+                detail: kind_raw,
+            })?;
+            let config_json = config_raw
+                .map(|raw| serde_json::from_str(&raw))
+                .transpose()
+                .map_err(StorageError::Json)?;
+            let last_synced_at = last_synced_raw
+                .map(|s| parse_timestamp("sources", "last_synced_at", &s))
+                .transpose()?;
+            let created_at = parse_timestamp("sources", "created_at", &created_raw)?;
+            out.push(Source {
+                id: row.get(0).map_err(StorageError::Sqlite)?,
+                kind,
+                label: row.get(2).map_err(StorageError::Sqlite)?,
+                config_json,
+                last_synced_at,
+                created_at,
+            });
+        }
+        Ok(out)
+    }
+
     /// Inserts or updates a [`Subscription`] record.
     pub fn upsert_subscription(&self, sub: &Subscription) -> Result<()> {
         let (cycle_type, cycle_days) = encode_billing_cycle(sub.billing_cycle);
@@ -272,6 +312,15 @@ impl Database {
         Ok(subs)
     }
 
+    /// Deletes a [`Subscription`] by id, returning `true` if a row was removed.
+    pub fn delete_subscription(&self, id: &str) -> Result<bool> {
+        let affected = self
+            .conn
+            .execute("DELETE FROM subscriptions WHERE id = ?1", params![id])
+            .map_err(StorageError::Sqlite)?;
+        Ok(affected > 0)
+    }
+
     /// Inserts a [`Transaction`] idempotently using its SHA-256 `hash_dedup`.
     ///
     /// Returns `Ok(true)` if inserted, or `Ok(false)` if an identical `hash_dedup`
@@ -322,26 +371,25 @@ impl Database {
         let mut rows = stmt
             .query(params![source_id])
             .map_err(StorageError::Sqlite)?;
-        let mut out = Vec::new();
-        while let Some(row) = rows.next().map_err(StorageError::Sqlite)? {
-            let amount_minor: i64 = row.get(5).map_err(StorageError::Sqlite)?;
-            let currency_raw: String = row.get(6).map_err(StorageError::Sqlite)?;
-            let booked_raw: String = row.get(7).map_err(StorageError::Sqlite)?;
-            let created_raw: String = row.get(9).map_err(StorageError::Sqlite)?;
+        collect_transactions(&mut rows)
+    }
 
-            out.push(Transaction {
-                id: row.get(0).map_err(StorageError::Sqlite)?,
-                subscription_id: row.get(1).map_err(StorageError::Sqlite)?,
-                source_id: row.get(2).map_err(StorageError::Sqlite)?,
-                raw_description: row.get(3).map_err(StorageError::Sqlite)?,
-                normalized_merchant: row.get(4).map_err(StorageError::Sqlite)?,
-                amount: Money::new(amount_minor, Currency::new(currency_raw)?),
-                booked_at: parse_date("transactions", "booked_at", &booked_raw)?,
-                hash_dedup: row.get(8).map_err(StorageError::Sqlite)?,
-                created_at: parse_timestamp("transactions", "created_at", &created_raw)?,
-            });
-        }
-        Ok(out)
+    /// Lists all persisted transactions across all sources, ordered newest first.
+    pub fn list_all_transactions(&self) -> Result<Vec<Transaction>> {
+        let mut stmt = self
+            .conn
+            .prepare(
+                r#"
+                SELECT id, subscription_id, source_id, raw_description, normalized_merchant,
+                       amount_minor, currency, booked_at, hash_dedup, created_at
+                FROM transactions
+                ORDER BY booked_at DESC, created_at DESC
+                "#,
+            )
+            .map_err(StorageError::Sqlite)?;
+
+        let mut rows = stmt.query([]).map_err(StorageError::Sqlite)?;
+        collect_transactions(&mut rows)
     }
 
     /// Replaces or updates the local `vendor_playbooks` cache from loaded YAML playbooks.
@@ -506,35 +554,35 @@ impl Database {
         let mut rows = stmt
             .query(params![as_of.to_string()])
             .map_err(StorageError::Sqlite)?;
-        let mut out = Vec::new();
-        while let Some(row) = rows.next().map_err(StorageError::Sqlite)? {
-            let trigger_raw: String = row.get(3).map_err(StorageError::Sqlite)?;
-            let channel_raw: String = row.get(4).map_err(StorageError::Sqlite)?;
-            let dispatched_i64: i64 = row.get(5).map_err(StorageError::Sqlite)?;
-            let dispatched_raw: Option<String> = row.get(6).map_err(StorageError::Sqlite)?;
-            let created_raw: String = row.get(7).map_err(StorageError::Sqlite)?;
+        collect_alerts(&mut rows)
+    }
 
-            let channel =
-                AlertChannel::parse(&channel_raw).ok_or_else(|| StorageError::InvalidRowData {
-                    table: "alerts",
-                    column: "channel",
-                    detail: channel_raw,
-                })?;
+    /// Lists all scheduled alerts (both pending and dispatched).
+    pub fn list_all_alerts(&self) -> Result<Vec<Alert>> {
+        let mut stmt = self
+            .conn
+            .prepare(
+                r#"
+                SELECT id, subscription_id, rule_id, trigger_at, channel, dispatched, dispatched_at, created_at
+                FROM alerts
+                ORDER BY trigger_at ASC
+                "#,
+            )
+            .map_err(StorageError::Sqlite)?;
+        let mut rows = stmt.query([]).map_err(StorageError::Sqlite)?;
+        collect_alerts(&mut rows)
+    }
 
-            out.push(Alert {
-                id: row.get(0).map_err(StorageError::Sqlite)?,
-                subscription_id: row.get(1).map_err(StorageError::Sqlite)?,
-                rule_id: row.get(2).map_err(StorageError::Sqlite)?,
-                trigger_at: parse_timestamp("alerts", "trigger_at", &trigger_raw)?,
-                channel,
-                dispatched: dispatched_i64 != 0,
-                dispatched_at: dispatched_raw
-                    .map(|s| parse_timestamp("alerts", "dispatched_at", &s))
-                    .transpose()?,
-                created_at: parse_timestamp("alerts", "created_at", &created_raw)?,
-            });
-        }
-        Ok(out)
+    /// Marks an [`Alert`] as dispatched at `dispatched_at`.
+    pub fn mark_alert_dispatched(&self, alert_id: &str, dispatched_at: Timestamp) -> Result<bool> {
+        let affected = self
+            .conn
+            .execute(
+                "UPDATE alerts SET dispatched = 1, dispatched_at = ?2 WHERE id = ?1",
+                params![alert_id, dispatched_at.to_string()],
+            )
+            .map_err(StorageError::Sqlite)?;
+        Ok(affected > 0)
     }
 
     /// Persists a key-value setting.
@@ -705,6 +753,61 @@ fn row_to_subscription(row: &rusqlite::Row<'_>) -> Result<Subscription> {
         created_at: parse_timestamp("subscriptions", "created_at", &created_raw)?,
         updated_at: parse_timestamp("subscriptions", "updated_at", &updated_raw)?,
     })
+}
+
+fn collect_transactions(rows: &mut rusqlite::Rows<'_>) -> Result<Vec<Transaction>> {
+    let mut out = Vec::new();
+    while let Some(row) = rows.next().map_err(StorageError::Sqlite)? {
+        let amount_minor: i64 = row.get(5).map_err(StorageError::Sqlite)?;
+        let currency_raw: String = row.get(6).map_err(StorageError::Sqlite)?;
+        let booked_raw: String = row.get(7).map_err(StorageError::Sqlite)?;
+        let created_raw: String = row.get(9).map_err(StorageError::Sqlite)?;
+
+        out.push(Transaction {
+            id: row.get(0).map_err(StorageError::Sqlite)?,
+            subscription_id: row.get(1).map_err(StorageError::Sqlite)?,
+            source_id: row.get(2).map_err(StorageError::Sqlite)?,
+            raw_description: row.get(3).map_err(StorageError::Sqlite)?,
+            normalized_merchant: row.get(4).map_err(StorageError::Sqlite)?,
+            amount: Money::new(amount_minor, Currency::new(currency_raw)?),
+            booked_at: parse_date("transactions", "booked_at", &booked_raw)?,
+            hash_dedup: row.get(8).map_err(StorageError::Sqlite)?,
+            created_at: parse_timestamp("transactions", "created_at", &created_raw)?,
+        });
+    }
+    Ok(out)
+}
+
+fn collect_alerts(rows: &mut rusqlite::Rows<'_>) -> Result<Vec<Alert>> {
+    let mut out = Vec::new();
+    while let Some(row) = rows.next().map_err(StorageError::Sqlite)? {
+        let trigger_raw: String = row.get(3).map_err(StorageError::Sqlite)?;
+        let channel_raw: String = row.get(4).map_err(StorageError::Sqlite)?;
+        let dispatched_i64: i64 = row.get(5).map_err(StorageError::Sqlite)?;
+        let dispatched_raw: Option<String> = row.get(6).map_err(StorageError::Sqlite)?;
+        let created_raw: String = row.get(7).map_err(StorageError::Sqlite)?;
+
+        let channel =
+            AlertChannel::parse(&channel_raw).ok_or_else(|| StorageError::InvalidRowData {
+                table: "alerts",
+                column: "channel",
+                detail: channel_raw,
+            })?;
+
+        out.push(Alert {
+            id: row.get(0).map_err(StorageError::Sqlite)?,
+            subscription_id: row.get(1).map_err(StorageError::Sqlite)?,
+            rule_id: row.get(2).map_err(StorageError::Sqlite)?,
+            trigger_at: parse_timestamp("alerts", "trigger_at", &trigger_raw)?,
+            channel,
+            dispatched: dispatched_i64 != 0,
+            dispatched_at: dispatched_raw
+                .map(|s| parse_timestamp("alerts", "dispatched_at", &s))
+                .transpose()?,
+            created_at: parse_timestamp("alerts", "created_at", &created_raw)?,
+        });
+    }
+    Ok(out)
 }
 
 fn parse_date(table: &'static str, column: &'static str, raw: &str) -> Result<Date> {

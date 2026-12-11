@@ -55,10 +55,10 @@
 ## Phase 3: Tauri v2 Desktop App (`apps/desktop`)
 
 ### 3.1 Tauri Rust Shell & IPC Bridge
-- [ ] Scaffold Tauri v2 desktop app (`apps/desktop`) with React 19 + TypeScript + Vite + Tailwind CSS + shadcn/ui
-- [ ] Expose `subsslayer-core` workflows via `#[tauri::command]` IPC handlers (onboarding, import CSV, scan IMAP/EML, CRUD subscriptions, query playbooks, generate `.ics`, update currency rates)
-- [ ] Implement native desktop notifications and system tray background check for upcoming trial expirations
-- [ ] Implement **Local Pairing Bridge** (`127.0.0.1` authenticated HTTP/WebSocket server with per-install pairing token) for Browser Extension communication
+- [x] Scaffold Tauri v2 desktop app (`apps/desktop`) with React 19 + TypeScript + Vite + Tailwind CSS + shadcn/ui
+- [x] Expose `subsslayer-core` workflows via `#[tauri::command]` IPC handlers (onboarding, import CSV, scan IMAP/EML, CRUD subscriptions, query playbooks, generate `.ics`, update currency rates)
+- [x] Implement native desktop notifications and system tray background check for upcoming trial expirations
+- [x] Implement **Local Pairing Bridge** (`127.0.0.1` authenticated HTTP/WebSocket server with per-install pairing token) for Browser Extension communication
 
 ### 3.2 Frontend UI/UX Implementation & Quality Pipeline (Sequential 2-Skill Workflow)
 

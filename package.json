@@ -11,6 +11,11 @@
   "scripts": {
     "rust:test": "cargo test --workspace",
     "rust:clippy": "cargo clippy --workspace --all-targets -- -D warnings",
-    "rust:deny": "cargo deny check"
+    "rust:deny": "cargo deny check",
+    "desktop:dev": "pnpm --filter @subsslayer/desktop dev",
+    "desktop:build": "pnpm --filter @subsslayer/desktop build",
+    "desktop:typecheck": "pnpm --filter @subsslayer/desktop typecheck",
+    "desktop:lint": "pnpm --filter @subsslayer/desktop lint",
+    "desktop:test": "pnpm --filter @subsslayer/desktop test"
   }
 }

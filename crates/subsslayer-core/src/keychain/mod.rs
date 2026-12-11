@@ -182,6 +182,13 @@ impl<S: SecretStore> KeychainManager<S> {
         Ok(generated)
     }
 
+    /// Generates and persists a fresh 256-bit hex pairing token, invalidating the previous token.
+    pub fn rotate_pairing_token(&self) -> Result<String> {
+        let generated = generate_random_hex_secret(32);
+        self.store.set_secret(PAIRING_TOKEN_ENTRY, &generated)?;
+        Ok(generated)
+    }
+
     /// Stores an IMAP password or app-specific password for `source_id`.
     pub fn store_imap_secret(&self, source_id: &str, password: &str) -> Result<()> {
         self.store.set_secret(&imap_entry_key(source_id), password)
