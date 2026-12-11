@@ -10,7 +10,7 @@
 
 ## Identity Motif & Purposeful Tactile Polish
 - **The Ruby Slash CTA Sweep:** Primary Ruby Red CTA buttons (`Button` default variant) render a pure-CSS, GPU-composited `transform: translateX(...)` horizontal slash highlight on hover/press (240ms), echoing the tapered blade in `logo-8-recurring-infinity.svg` with zero JavaScript overhead.
-- **Scoped Focal Spotlight:** Only the single primary Annual Burn Summary panel receives a subtle pointer-following Ruby radial highlight (`rAF`-throttled only while hovering that card, obeying the `R-13` 1–2 element glow cap).
+- **Scoped Focal Spotlight:** Strictly capped at 2 focal elements (`R-13` compliant): the primary Annual Burn Summary panel and the Privacy-Safe Slay Card preview receive a subtle pointer-following Ruby radial highlight (`rAF`-throttled via `useSpotlight`).
 - **State-Driven Edge Rules:** Left vertical indicators are reserved strictly for real state (`aria-current="page"` active nav item and the Dark Pattern warning box in `SlayPlaybookDrawer`), never generic decorative stripes.
 - **Semantic Icons:** `Flame` represents recurring waste / Zombie Risk score, `Skull` represents slaying/cancelling a plan, and `AlertTriangle` represents >3% price-creep / dark-pattern warnings (`R-04`).
 - **Tabular Financial Precision:** Every monetary figure, percentage delta, and renewal countdown uses `tabular-nums` alignment so ledger columns scan cleanly without jitter.

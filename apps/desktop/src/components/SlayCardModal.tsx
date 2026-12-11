@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { toPng } from "html-to-image";
 import { Download, ShieldCheck } from "lucide-react";
 import logoUrl from "@/assets/logo.svg";
@@ -8,6 +8,7 @@ import { useI18n } from "@/i18n/I18nContext";
 import { annualizedMinor, formatMoney, getCurrencyDecimalPlaces } from "@/lib/format";
 import { subsslayerIpc, type SubscriptionDto } from "@/lib/ipc";
 import { isTauriRuntime, pickSaveFile, triggerDataUrlDownload } from "@/lib/tauri-runtime";
+import { useSpotlight } from "@/lib/useSpotlight";
 
 interface SlayCardModalProps {
   open: boolean;
@@ -25,7 +26,7 @@ export function SlayCardModal({
   currencyRates,
 }: SlayCardModalProps) {
   const { t, locale } = useI18n();
-  const cardRef = useRef<HTMLDivElement | null>(null);
+  const { elementRef: cardRef, onPointerMove: handleCardPointerMove } = useSpotlight();
   const [hideAmounts, setHideAmounts] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -117,7 +118,8 @@ export function SlayCardModal({
       <div className="flex flex-col gap-5">
         <div
           ref={cardRef}
-          className="rounded-lg border border-[#3a1216] bg-[#08080A] p-6 text-[#F5F4F6]"
+          onPointerMove={handleCardPointerMove}
+          className="focal-burn-spotlight rounded-lg border border-[#3a1216] bg-[#08080A] p-6 text-[#F5F4F6]"
         >
           <div className="flex items-center justify-between gap-4 border-b border-[#262630] pb-4">
             <div className="flex items-center gap-3">

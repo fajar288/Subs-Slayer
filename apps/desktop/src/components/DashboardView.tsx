@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type PointerEvent } from "react";
+import { useMemo, useState } from "react";
 import {
   AlertTriangle,
   Calendar,
@@ -28,6 +28,7 @@ import {
   type VendorPlaybookDto,
 } from "@/lib/ipc";
 import { isTauriRuntime, pickSaveFile, triggerBrowserDownload } from "@/lib/tauri-runtime";
+import { useSpotlight } from "@/lib/useSpotlight";
 
 interface DashboardViewProps {
   analytics: DashboardAnalyticsDto | null;
@@ -69,22 +70,7 @@ export function DashboardView({
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [actionMessage, setActionMessage] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
-  const burnCardRef = useRef<HTMLDivElement | null>(null);
-  const spotFrameRef = useRef<number | null>(null);
-
-  function handleBurnCardPointerMove(event: PointerEvent<HTMLDivElement>) {
-    const el = burnCardRef.current;
-    if (!el) return;
-    if (spotFrameRef.current !== null) return;
-    const clientX = event.clientX;
-    const clientY = event.clientY;
-    spotFrameRef.current = window.requestAnimationFrame(() => {
-      spotFrameRef.current = null;
-      const rect = el.getBoundingClientRect();
-      el.style.setProperty("--spot-x", `${clientX - rect.left}px`);
-      el.style.setProperty("--spot-y", `${clientY - rect.top}px`);
-    });
-  }
+  const { elementRef: burnCardRef, onPointerMove: handleBurnCardPointerMove } = useSpotlight();
 
   const playbookById = useMemo(() => {
     const map = new Map<string, VendorPlaybookDto>();
