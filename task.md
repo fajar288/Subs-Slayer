@@ -112,6 +112,12 @@
 - [ ] Create 10–15 `good first issue` vendor playbook tickets to welcome global contributors (15 tickets drafted in `docs/GOOD_FIRST_ISSUES.md` + `scripts/create-good-first-issues.ps1`; pending `GITHUB_TOKEN`/`gh` publish)
 - [ ] Tag `v0.1.0` and launch on GitHub, Show HN, Reddit (`r/opensource`, `r/privacy`, `r/rust`), and Product Hunt (deferred until CI is green on `main`)
 
+### 5.1 Security Hardening Backlog (Next Maintenance)
+- [ ] Upgrade `vitest` (`>=4.1.12`) across `apps/desktop` and `apps/extension` to resolve the 5 dev-only `pnpm audit` advisories (`tinypool` & `@vitest/mocker`)
+- [ ] Replace `"csp": null` in `apps/desktop/src-tauri/tauri.conf.json` with a strict WebView CSP (`default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; connect-src 'self'`) and audit `write_binary_file` / `export_vault_backup_json` path handling
+- [ ] Tighten `CorsLayer` in `apps/desktop/src-tauri/src/bridge.rs` from `allow_origin(Any)` to extension origins (`chrome-extension://` / `moz-extension://`) and log OS Keychain pairing-token initialization errors in `lib.rs`
+- [ ] Harden `.github/workflows/ci.yml` and `release.yml` with explicit minimal `permissions: contents: read` (on CI), commit-SHA pinning for third-party actions, and optional code-signing secrets (Windows/macOS) for future releases
+
 ---
 
 ## Phase 6: AI Agent Integration (External Skill & Local MCP Server — `v0.2.0+` / Optional Track)
