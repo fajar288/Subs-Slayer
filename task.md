@@ -111,3 +111,34 @@
 - [ ] Record < 20-second demo GIF and update `README.md` with real screenshots (only after app runs cleanly)
 - [ ] Create 10–15 `good first issue` vendor playbook tickets to welcome global contributors
 - [ ] Tag `v0.1.0` and launch on GitHub, Show HN, Reddit (`r/opensource`, `r/privacy`, `r/rust`), and Product Hunt
+
+---
+
+## Phase 6: AI Agent Integration (External Skill & Local MCP Server — `v0.2.0+` / Optional Track)
+
+> **Arsitektur Hybrid:** **External Skill** (`npx skills add`) berperan sebagai *orchestration & playbook layer* lintas AI agent, sedangkan **Local MCP Server** (`subsslayer-mcp` via `stdio`) berperan sebagai *execution & encrypted vault layer* yang berjalan 100% lokal di atas `subsslayer-core`.
+
+### 6.1 External Agent Skill (`skills/subsslayer` — `npx skills add`)
+- [ ] Create `skills/subsslayer/SKILL.md` following the open Agent Skills spec (valid YAML `name` + `description` for progressive disclosure, cancellation & audit workflows, and strict zero-cloud/PII privacy rules)
+- [ ] Add `skills/subsslayer/references/` summarizing `registry/schemas/vendor.schema.json` and vendor playbook lookup patterns (`registry/vendors/*.yaml`) so agents can guide cancellations and flag dark patterns even without vault access
+- [ ] Add optional `skills/subsslayer/scripts/` helper for local read-only YAML playbook search/validation without leaking sensitive files
+- [ ] Verify installation & discovery via `npx skills add fajar288/Subs-Slayer` across multiple agents (Antigravity, Claude Code, Cursor, Codex, Windsurf, OpenCode) and document usage in `README.md`
+
+### 6.2 Local Headless MCP Server (`crates/subsslayer-mcp`)
+- [ ] Scaffold `crates/subsslayer-mcp` binary crate in root `Cargo.toml` workspace depending on `subsslayer-core` (zero Tauri/UI dependencies; depends on Phase 2 completion for full ingestion/detection tools)
+- [ ] Implement MCP protocol over **`stdio`** (JSON-RPC 2.0 via `stdin`/`stdout`, with all diagnostics/logs strictly routed to `stderr`)
+- [ ] Expose read-only **MCP Resources** (`subsslayer://playbooks`, `subsslayer://playbooks/{vendor_id}`, `subsslayer://subscriptions/summary`)
+- [ ] Implement **MCP Tools** with proper MCP Tool Annotations (`readOnlyHint`, `destructiveHint`, `idempotentHint`):
+  - [ ] Playbooks: `search_playbooks`, `get_cancellation_guide`
+  - [ ] Vault & Detection: `list_subscriptions`, `get_upcoming_renewals`, `detect_price_creep`, `detect_overlaps`
+  - [ ] Ingestion & Export: `import_bank_file` (CSV/OFX/EML local path), `export_ics_calendar`
+- [ ] Enforce **Privacy & Vault Safety Guardrails**:
+  - [ ] Never expose SQLCipher keys or IMAP credentials from OS Keychain (`keyring`) to LLM context
+  - [ ] Redact/mask card numbers, account IDs, and raw PII from transaction descriptors before returning tool outputs
+  - [ ] Handle SQLite/SQLCipher busy timeout / locking safely when running alongside `apps/desktop`
+
+### 6.3 Terminal Distribution & Multi-Agent Packaging (`npx` / Prebuilt Binaries)
+- [ ] Add lightweight Node.js CLI wrapper package (e.g., `packages/mcp-wrapper` published as `@subsslayer/mcp`) so users can launch via `npx -y @subsslayer/mcp` without a Rust toolchain
+- [ ] Extend `.github/workflows/release.yml` to build and publish `subsslayer-mcp` binaries for `win32-x64`, `darwin-arm64`, `darwin-x64`, and `linux-x64`
+- [ ] Document copy-paste `mcp_config.json` / `.mcp.json` setup snippets for Claude Desktop/Code, Cursor, Antigravity, and VS Code in `README.md`
+
