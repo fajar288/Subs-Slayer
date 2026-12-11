@@ -50,6 +50,12 @@ apps/extension/.output/
 npm-debug.log*
 pnpm-debug.log*
 
+# Playwright E2E
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/
+
 # OS & Editor files
 .DS_Store
 Thumbs.db

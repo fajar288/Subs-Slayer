@@ -101,16 +101,16 @@
 ---
 
 ## Phase 5: Testing, CI/CD & `v0.1.0` Public Launch
-- [ ] Configure `.github/workflows/ci.yml`:
+- [x] Configure `.github/workflows/ci.yml`:
   - `cargo test --workspace`
   - `cargo clippy --all-targets -- -D warnings`
   - `cargo deny check`
-  - JSON Schema validation for all `registry/vendors/*.yaml`
-  - Frontend & Extension `pnpm test`, `pnpm typecheck`, `pnpm lint`, and Playwright E2E
-- [ ] Configure `.github/workflows/release.yml` for cross-platform builds (Windows `.msi`/`.exe`, macOS `.dmg`, Linux `.AppImage`/`.deb`) and Browser Extension `.zip` artifacts
-- [ ] Record < 20-second demo GIF and update `README.md` with real screenshots (only after app runs cleanly)
-- [ ] Create 10–15 `good first issue` vendor playbook tickets to welcome global contributors
-- [ ] Tag `v0.1.0` and launch on GitHub, Show HN, Reddit (`r/opensource`, `r/privacy`, `r/rust`), and Product Hunt
+  - JSON Schema validation for all `registry/vendors/*.yaml` (`scripts/validate-playbooks.mjs`)
+  - Frontend & Extension `pnpm test`, `pnpm typecheck`, `pnpm lint`, and Playwright E2E (`e2e/`)
+- [x] Configure `.github/workflows/release.yml` for cross-platform builds (Windows `.msi`/`.exe`, macOS `.dmg`, Linux `.AppImage`/`.deb`) and Browser Extension `.zip` artifacts
+- [ ] Record < 20-second demo GIF and update `README.md` with real screenshots (`docs/screenshots/*.png` + `README.md` updated; native Tauri `docs/screenshots/demo.gif` pending manual capture)
+- [ ] Create 10–15 `good first issue` vendor playbook tickets to welcome global contributors (15 tickets drafted in `docs/GOOD_FIRST_ISSUES.md` + `scripts/create-good-first-issues.ps1`; pending `GITHUB_TOKEN`/`gh` publish)
+- [ ] Tag `v0.1.0` and launch on GitHub, Show HN, Reddit (`r/opensource`, `r/privacy`, `r/rust`), and Product Hunt (deferred until CI is green on `main`)
 
 ---
 
