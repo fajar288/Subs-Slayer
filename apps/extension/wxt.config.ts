@@ -1,7 +1,7 @@
 import path from "node:path";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "wxt";
-import { bundledVendorsPlugin } from "./src/build/bundled-vendors-plugin";
+import { bundledVendorsPlugin } from "./src/registry/bundled-vendors-plugin";
 
 export default defineConfig({
   modules: ["@wxt-dev/module-react"],
