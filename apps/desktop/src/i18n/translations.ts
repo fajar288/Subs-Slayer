@@ -43,6 +43,9 @@ export interface TranslationDictionary {
   priceCreepBadge: string;
   overlapBadge: string;
   ledgerTitle: string;
+  filterSearchLabel: string;
+  filterStatusLabel: string;
+  filterRiskLabel: string;
   searchPlaceholder: string;
   filterStatusAll: string;
   filterStatusActive: string;
@@ -96,6 +99,9 @@ export interface TranslationDictionary {
   playbooksTitle: string;
   playbooksSubtitle: string;
   playbookSearchPlaceholder: string;
+  playbookSearchLabel: string;
+  playbookCategoryLabel: string;
+  playbookDifficultyLabel: string;
   allCategories: string;
   allDifficulties: string;
   openSlayGuideBtn: string;
@@ -175,6 +181,9 @@ export const TRANSLATIONS: Record<AppLocale, TranslationDictionary> = {
     priceCreepBadge: "Price Creep",
     overlapBadge: "Overlap",
     ledgerTitle: "Tracked Subscriptions",
+    filterSearchLabel: "Search",
+    filterStatusLabel: "Status",
+    filterRiskLabel: "Risk Filter",
     searchPlaceholder: "Search name or category...",
     filterStatusAll: "All Statuses",
     filterStatusActive: "Active",
@@ -231,6 +240,9 @@ export const TRANSLATIONS: Record<AppLocale, TranslationDictionary> = {
     playbooksSubtitle:
       "Community-maintained guides exposing cancellation URLs, dark patterns, and legal templates.",
     playbookSearchPlaceholder: "Filter by vendor name, ID, or bank descriptor...",
+    playbookSearchLabel: "Search Vendors",
+    playbookCategoryLabel: "Category",
+    playbookDifficultyLabel: "Difficulty",
     allCategories: "All Categories",
     allDifficulties: "All Difficulties",
     openSlayGuideBtn: "Open Playbook",
@@ -309,6 +321,9 @@ export const TRANSLATIONS: Record<AppLocale, TranslationDictionary> = {
     priceCreepBadge: "Harga Naik",
     overlapBadge: "Duplikasi",
     ledgerTitle: "Daftar Langganan",
+    filterSearchLabel: "Cari",
+    filterStatusLabel: "Status",
+    filterRiskLabel: "Filter Risiko",
     searchPlaceholder: "Cari nama layanan atau kategori...",
     filterStatusAll: "Semua Status",
     filterStatusActive: "Aktif",
@@ -365,6 +380,9 @@ export const TRANSLATIONS: Record<AppLocale, TranslationDictionary> = {
     playbooksSubtitle:
       "Panduan komunitas berisi URL pembatalan langsung, peringatan dark pattern, dan template email legal.",
     playbookSearchPlaceholder: "Cari nama vendor, ID, atau deskripsi bank...",
+    playbookSearchLabel: "Cari Vendor",
+    playbookCategoryLabel: "Kategori",
+    playbookDifficultyLabel: "Kesulitan",
     allCategories: "Semua Kategori",
     allDifficulties: "Semua Tingkat Kesulitan",
     openSlayGuideBtn: "Buka Panduan",

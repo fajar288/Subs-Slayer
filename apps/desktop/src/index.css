@@ -97,7 +97,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Pure CSS GPU-composited horizontal slash sweep on primary CTA hover/press */
+/* Pure CSS GPU-composited horizontal blade slash strike on button press/click */
 .btn-ruby-slash {
   position: relative;
   overflow: hidden;
@@ -106,22 +106,40 @@
 .btn-ruby-slash::after {
   content: "";
   position: absolute;
-  inset: 0;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 3px;
   background: linear-gradient(
-    105deg,
-    transparent 20%,
-    rgba(255, 255, 255, 0.24) 48%,
-    rgba(255, 255, 255, 0.08) 56%,
-    transparent 75%
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.95) 45%,
+    rgba(251, 113, 133, 0.9) 70%,
+    transparent 100%
   );
-  transform: translateX(-120%);
-  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.7);
+  opacity: 0;
+  transform: translate3d(-110%, -50%, 0);
   pointer-events: none;
 }
 
-.btn-ruby-slash:hover:not(:disabled)::after,
-.btn-ruby-slash:active:not(:disabled)::after {
-  transform: translateX(120%);
+.btn-ruby-slash.is-slashing::after {
+  animation: ruby-slash-strike 280ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes ruby-slash-strike {
+  0% {
+    opacity: 0.95;
+    transform: translate3d(-110%, -50%, 0) scaleX(0.7);
+  }
+  50% {
+    opacity: 1;
+    transform: translate3d(0%, -50%, 0) scaleX(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(115%, -50%, 0) scaleX(0.7);
+  }
 }
 
 /* Scoped cursor spotlight strictly for the focal Burn Summary card (zero global listeners) */

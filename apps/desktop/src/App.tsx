@@ -173,7 +173,7 @@ function SubsSlayerShell() {
         Skip to main content
       </a>
       {/* Desktop Left Navigation Rail */}
-      <aside className="hidden md:flex md:w-60 md:shrink-0 md:flex-col md:justify-between border-r border-[var(--border)] bg-[var(--surface)] p-4">
+      <aside className="hidden md:sticky md:top-0 md:flex md:h-screen md:w-60 md:shrink-0 md:flex-col md:justify-between border-r border-[var(--border)] bg-[var(--surface)] p-4">
         <div className="flex flex-col gap-6">
           <div className="flex items-center gap-3 px-1">
             <img

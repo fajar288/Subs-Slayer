@@ -54,7 +54,7 @@ export function PlaybooksView({
       <div className="grid gap-3 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4 sm:grid-cols-12">
         <div className="flex flex-col gap-1 sm:col-span-6">
           <label htmlFor="playbook-search" className="text-xs font-medium text-[var(--muted-foreground)]">
-            Search Vendors
+            {t.playbookSearchLabel}
           </label>
           <input
             id="playbook-search"
@@ -68,7 +68,7 @@ export function PlaybooksView({
 
         <div className="flex flex-col gap-1 sm:col-span-3">
           <label htmlFor="playbook-category" className="text-xs font-medium text-[var(--muted-foreground)]">
-            Category
+            {t.playbookCategoryLabel}
           </label>
           <select
             id="playbook-category"
@@ -87,7 +87,7 @@ export function PlaybooksView({
 
         <div className="flex flex-col gap-1 sm:col-span-3">
           <label htmlFor="playbook-difficulty" className="text-xs font-medium text-[var(--muted-foreground)]">
-            Difficulty
+            {t.playbookDifficultyLabel}
           </label>
           <select
             id="playbook-difficulty"

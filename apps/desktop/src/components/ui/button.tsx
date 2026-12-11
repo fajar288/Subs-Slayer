@@ -35,13 +35,46 @@ export interface ButtonProps
     VariantProps<typeof buttonVariants> {}
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, type = "button", ...props }, ref) => (
-    <button
-      ref={ref}
-      type={type}
-      className={cn(buttonVariants({ variant, size, className }))}
-      {...props}
-    />
-  ),
+  ({ className, variant, size, type = "button", onClick, ...props }, ref) => {
+    const [slashing, setSlashing] = React.useState(false);
+    const timerRef = React.useRef<number | null>(null);
+
+    React.useEffect(() => {
+      return () => {
+        if (timerRef.current !== null) {
+          window.clearTimeout(timerRef.current);
+        }
+      };
+    }, []);
+
+    function handleClick(event: React.MouseEvent<HTMLButtonElement>) {
+      if ((variant ?? "default") === "default" && !props.disabled) {
+        if (timerRef.current !== null) {
+          window.clearTimeout(timerRef.current);
+        }
+        setSlashing(false);
+        window.requestAnimationFrame(() => {
+          setSlashing(true);
+          timerRef.current = window.setTimeout(() => {
+            setSlashing(false);
+          }, 300);
+        });
+      }
+      onClick?.(event);
+    }
+
+    return (
+      <button
+        ref={ref}
+        type={type}
+        onClick={handleClick}
+        className={cn(
+          buttonVariants({ variant, size, className }),
+          slashing && "is-slashing",
+        )}
+        {...props}
+      />
+    );
+  },
 );
 Button.displayName = "Button";

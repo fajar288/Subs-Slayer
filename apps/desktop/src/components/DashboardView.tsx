@@ -472,7 +472,7 @@ export function DashboardView({
           <div className="flex flex-wrap items-end gap-2">
             <div className="flex flex-col gap-1">
               <label htmlFor="ledger-search" className="text-xs font-medium text-[var(--muted-foreground)]">
-                Search
+                {t.filterSearchLabel}
               </label>
               <input
                 id="ledger-search"
@@ -486,7 +486,7 @@ export function DashboardView({
 
             <div className="flex flex-col gap-1">
               <label htmlFor="ledger-status-filter" className="text-xs font-medium text-[var(--muted-foreground)]">
-                Status
+                {t.filterStatusLabel}
               </label>
               <select
                 id="ledger-status-filter"
@@ -503,7 +503,7 @@ export function DashboardView({
 
             <div className="flex flex-col gap-1">
               <label htmlFor="ledger-zombie-filter" className="text-xs font-medium text-[var(--muted-foreground)]">
-                Risk Filter
+                {t.filterRiskLabel}
               </label>
               <select
                 id="ledger-zombie-filter"
