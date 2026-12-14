@@ -1,0 +1,1219 @@
+{
+  "generated_from": "registry/vendors/*.yaml",
+  "schema": "registry/schemas/vendor.schema.json",
+  "count": 38,
+  "vendors": [
+    {
+      "id": "1password",
+      "name": "1Password",
+      "category": "security",
+      "website": "https://1password.com",
+      "billing_descriptors": [
+        "1PASSWORD",
+        "AGILEBITS"
+      ],
+      "email_domains": [
+        "1password.com",
+        "agilebits.com"
+      ],
+      "checkout_domains": [
+        "1password.com"
+      ],
+      "cancellation": {
+        "difficulty": "easy",
+        "direct_url": "https://start.1password.com/profile",
+        "requires_support_contact": false,
+        "dark_patterns": [
+          "app_store_billing_lock"
+        ],
+        "notes": "Export an unencrypted backup or migrate your vault items before freezing the account.",
+        "steps": [
+          "Sign in on 1password.com in a web browser.",
+          "Click your name in the top right -> Billing.",
+          "Click 'Freeze Subscription' or 'Cancel Subscription' and confirm."
+        ]
+      }
+    },
+    {
+      "id": "adobe-creative-cloud",
+      "name": "Adobe Creative Cloud",
+      "category": "productivity",
+      "website": "https://www.adobe.com",
+      "billing_descriptors": [
+        "ADOBE *CREATIVE",
+        "ADOBE SYSTEMS",
+        "ADOBE *800-833",
+        "ADOBE INC"
+      ],
+      "email_domains": [
+        "adobe.com",
+        "mail.adobe.com",
+        "email.adobe.com"
+      ],
+      "checkout_domains": [
+        "account.adobe.com",
+        "commerce.adobe.com"
+      ],
+      "cancellation": {
+        "difficulty": "hard",
+        "direct_url": "https://account.adobe.com/plans",
+        "requires_support_contact": false,
+        "dark_patterns": [
+          "early_termination_fee",
+          "retention_discount_maze",
+          "hidden_cancel_button"
+        ],
+        "notes": "Annual plans billed monthly often trigger a 50% early termination fee on the remaining balance unless switched to another plan or cancelled within the first 14 days.",
+        "steps": [
+          "Sign in at account.adobe.com/plans.",
+          "Select 'Manage plan' on the active Creative Cloud subscription.",
+          "Choose 'Cancel your plan' at the bottom of the management panel.",
+          "Complete the cancellation survey and decline any retention discount offers.",
+          "Check for the final confirmation number and save a screenshot or email receipt."
+        ]
+      }
+    },
+    {
+      "id": "amazon-prime",
+      "name": "Amazon Prime",
+      "category": "ecommerce",
+      "website": "https://www.amazon.com",
+      "billing_descriptors": [
+        "AMAZON PRIME",
+        "AMZN*PRIME",
+        "PRIME VIDEO",
+        "AMAZON.COM*PRIME"
+      ],
+      "email_domains": [
+        "amazon.com",
+        "amazon.co.uk",
+        "amazon.de",
+        "amazon.co.jp"
+      ],
+      "checkout_domains": [
+        "www.amazon.com"
+      ],
+      "cancellation": {
+        "difficulty": "hard",
+        "direct_url": "https://www.amazon.com/mc/pipelines/cancel",
+        "requires_support_contact": false,
+        "dark_patterns": [
+          "retention_discount_maze",
+          "hidden_cancel_button",
+          "forced_pause_instead_of_cancel"
+        ],
+        "notes": "Amazon places multiple warning screens, pause options, and benefit-loss prompts between the first cancel click and final confirmation.",
+        "steps": [
+          "Open Amazon Account & Lists -> Prime Membership.",
+          "Select 'Manage Membership' -> 'Update, cancel and more'.",
+          "Click 'End Membership' and decline pause or reminder alternatives across each step.",
+          "Confirm on the final 'End on [Date]' button and check your email for confirmation."
+        ]
+      }
+    },
+    {
+      "id": "anthropic-claude",
+      "name": "Claude Pro / Max (Anthropic)",
+      "category": "ai-assistant",
+      "website": "https://claude.ai",
+      "billing_descriptors": [
+        "ANTHROPIC",
+        "CLAUDE.AI",
+        "ANTHROPIC *CLAUDE"
+      ],
+      "email_domains": [
+        "anthropic.com",
+        "mail.anthropic.com"
+      ],
+      "checkout_domains": [
+        "claude.ai"
+      ],
+      "cancellation": {
+        "difficulty": "easy",
+        "direct_url": "https://claude.ai/settings/billing",
+        "requires_support_contact": false,
+        "dark_patterns": [
+          "app_store_billing_lock"
+        ],
+        "notes": "If subscribed on iOS or Android, cancel via Apple Subscriptions or Google Play.",
+        "steps": [
+          "Sign in at claude.ai and navigate to Settings -> Billing.",
+          "Click 'Cancel' under your active Claude plan.",
+          "Confirm cancellation and note the end of your current billing cycle."
+        ]
+      }
+    },
+    {
+      "id": "apple-icloud",
+      "name": "iCloud+ (Apple)",
+      "category": "cloud-storage",
+      "website": "https://www.apple.com/icloud/",
+      "billing_descriptors": [
+        "APPLE.COM/BILL",
+        "ITUNES.COM/BILL",
+        "APPLE SERVICES"
+      ],
+      "email_domains": [
+        "apple.com",
+        "email.apple.com"
+      ],
+      "checkout_domains": [
+        "reportaproblem.apple.com"
+      ],
+      "cancellation": {
+        "difficulty": "medium",
+        "direct_url": "https://support.apple.com/en-us/108318",
+        "requires_support_contact": false,
+        "dark_patterns": [
+          "app_store_billing_lock"
+        ],
+        "notes": "Downgrading iCloud+ to the free 5 GB tier requires an Apple device or iCloud for Windows; ensure stored backups fit within 5 GB before the billing cycle ends.",
+        "steps": [
+          "On iPhone/iPad open Settings -> [Your Name] -> iCloud -> Manage Account Storage -> Change Storage Plan.",
+          "Tap 'Downgrade Options' and authenticate with your Apple Account password.",
+          "Select the free 5 GB plan and tap 'Done'."
+        ]
+      }
+    },
+    {
+      "id": "apple-music",
+      "name": "Apple Music",
+      "category": "music",
+      "website": "https://music.apple.com",
+      "billing_descriptors": [
+        "APPLE.COM/BILL",
+        "APPLE MUSIC"
+      ],
+      "email_domains": [
+        "apple.com",
+        "email.apple.com"
+      ],
+      "checkout_domains": [
+        "music.apple.com"
+      ],
+      "cancellation": {
+        "difficulty": "easy",
+        "direct_url": "https://music.apple.com/account/settings",
+        "requires_support_contact": false,
+        "dark_patterns": [
+          "app_store_billing_lock"
+        ],
+        "steps": [
+          "Open Apple Account Subscriptions on iPhone/iPad, Mac, or music.apple.com.",
+          "Select Apple Music.",
+          "Click 'Cancel Subscription' and confirm."
+        ]
+      }
+    },
+    {
+      "id": "audible",
+      "name": "Audible",
+      "category": "education",
+      "website": "https://www.audible.com",
+      "billing_descriptors": [
+        "AUDIBLE",
+        "AMZN*AUDIBLE",
+        "AUDIBLE.COM"
+      ],
+      "email_domains": [
+        "audible.com",
+        "amazon.com"
+      ],
+      "checkout_domains": [
+        "www.audible.com"
+      ],
+      "cancellation": {
+        "difficulty": "hard",
+        "direct_url": "https://www.audible.com/account/overview",
+        "requires_support_contact": false,
+        "dark_patterns": [
+          "retention_discount_maze",
+          "forced_pause_instead_of_cancel",
+          "hidden_cancel_button"
+        ],
+        "notes": "Unused Audible credits are forfeited when a direct membership ends—spend remaining credits before cancelling.",
+        "steps": [
+          "Redeem any remaining Audible credits first.",
+          "Sign in on a desktop browser at audible.com/account/overview.",
+          "Click 'Cancel membership' beneath your plan details.",
+          "Decline pause and discount offers across multiple screens until final confirmation."
+        ]
+      }
+    },
+    {
+      "id": "canva",
+      "name": "Canva Pro",
+      "category": "design",
+      "website": "https://www.canva.com",
+      "billing_descriptors": [
+        "CANVA*",
+        "CANVA PTY",
+        "CANVA.COM"
+      ],
+      "email_domains": [
+        "canva.com",
+        "engage.canva.com"
+      ],
+      "checkout_domains": [
+        "www.canva.com"
+      ],
+      "cancellation": {
+        "difficulty": "medium",
+        "direct_url": "https://www.canva.com/settings/billing-and-teams",
+        "requires_support_contact": false,
+        "dark_patterns": [
+          "forced_pause_instead_of_cancel",
+          "retention_discount_maze",
+          "app_store_billing_lock"
+        ],
+        "notes": "Canva prompts users to pause their subscription instead of cancelling.",
+        "steps": [
+          "Sign in to canva.com and go to Settings -> Billing.",
+          "Under 'Subscriptions for your team', click the three-dot menu next to Canva Pro.",
+          "Select 'Cancel subscription' and skip the pause subscription offer.",
+          "Select a cancellation reason and confirm 'Continue cancellation'."
+        ]
+      }
+    },
+    {
+      "id": "crunchyroll",
+      "name": "Crunchyroll",
+      "category": "streaming",
+      "website": "https://www.crunchyroll.com",
+      "billing_descriptors": [
+        "CRUNCHYROLL",
+        "CRUNCHYROLL.COM"
+      ],
+      "email_domains": [
+        "crunchyroll.com"
+      ],
+      "checkout_domains": [
+        "www.crunchyroll.com"
+      ],
+      "cancellation": {
+        "difficulty": "easy",
+        "direct_url": "https://www.crunchyroll.com/account/membership",
+        "requires_support_contact": false,
+        "dark_patterns": [
+          "app_store_billing_lock"
+        ],
+        "steps": [
+          "Go to crunchyroll.com/account/membership.",
+          "Click 'Cancel Membership'.",
+          "Confirm cancellation and check for email confirmation."
+        ]
+      }
+    },
+    {
+      "id": "cursor",
+      "name": "Cursor Pro",
+      "category": "ai-assistant",
+      "website": "https://www.cursor.com",
+      "billing_descriptors": [
+        "CURSOR",
+        "ANYSHERE",
+        "CURSOR.SH"
+      ],
+      "email_domains": [
+        "cursor.com",
+        "cursor.sh",
+        "anysphere.inc"
+      ],
+      "checkout_domains": [
+        "www.cursor.com"
+      ],
+      "cancellation": {
+        "difficulty": "easy",
+        "direct_url": "https://www.cursor.com/settings",
+        "requires_support_contact": false,
+        "dark_patterns": [],
+        "steps": [
+          "Sign in at cursor.com/settings.",
+          "Click 'Manage Subscription'.",
+          "Select 'Cancel Plan' in the Stripe billing portal and confirm."
+        ]
+      }
+    },
+    {
+      "id": "disney-plus",
+      "name": "Disney+",
+      "category": "streaming",
+      "website": "https://www.disneyplus.com",
+      "billing_descriptors": [
+        "DISNEY PLUS",
+        "DISNEYPLUS",
+        "DISNEY STREAMING"
+      ],
+      "email_domains": [
+        "disneyplus.com",
+        "mail.disneyplus.com"
+      ],
+      "checkout_domains": [
+        "www.disneyplus.com"
+      ],
+      "cancellation": {
+        "difficulty": "easy",
+        "direct_url": "https://www.disneyplus.com/account",
+        "requires_support_contact": false,
+        "dark_patterns": [
+          "retention_discount_maze",
+          "app_store_billing_lock"
+        ],
+        "notes": "If billed via Hulu, Apple, Google, or Roku, cancel through that provider.",
+        "steps": [
+          "Log in at disneyplus.com/account.",
+          "Select your active subscription under 'Subscription'.",
+          "Click 'Cancel Subscription' and confirm on the final screen."
+        ]
+      }
+    },
+    {
+      "id": "dropbox",
+      "name": "Dropbox",
+      "category": "cloud-storage",
+      "website": "https://www.dropbox.com",
+      "billing_descriptors": [
+        "DROPBOX",
+        "DROPBOX.COM",
+        "DROPBOX*PLUS"
+      ],
+      "email_domains": [
+        "dropbox.com",
+        "dropboxmail.com"
+      ],
+      "checkout_domains": [
+        "www.dropbox.com"
+      ],
+      "cancellation": {
+        "difficulty": "medium",
+        "direct_url": "https://www.dropbox.com/account/plan",
+        "requires_support_contact": false,
+        "dark_patterns": [
+          "retention_discount_maze",
+          "app_store_billing_lock"
+        ],
+        "steps": [
+          "Sign in at dropbox.com/account/plan.",
+          "Click 'Cancel plan' at the bottom of the page.",
+          "Select a reason, skip any discount or storage downgrade prompts, and click 'Continue cancelling'.",
+          "Verify the cancellation confirmation email."
+        ]
+      }
+    },
+    {
+      "id": "duolingo",
+      "name": "Super Duolingo",
+      "category": "education",
+      "website": "https://www.duolingo.com",
+      "billing_descriptors": [
+        "DUOLINGO",
+        "DUOLINGO.COM"
+      ],
+      "email_domains": [
+        "duolingo.com"
+      ],
+      "checkout_domains": [
+        "www.duolingo.com"
+      ],
+      "cancellation": {
+        "difficulty": "easy",
+        "direct_url": "https://www.duolingo.com/settings/plus",
+        "requires_support_contact": false,
+        "dark_patterns": [
+          "app_store_billing_lock"
+        ],
+        "notes": "Mobile trial signups must be cancelled in Apple App Store or Google Play Subscriptions.",
+        "steps": [
+          "Sign in at duolingo.com/settings/plus.",
+          "Select 'Manage Subscription' -> 'Cancel Subscription'.",
+          "Confirm cancellation at least 24 hours before trial end."
+        ]
+      }
+    },
+    {
+      "id": "evernote",
+      "name": "Evernote",
+      "category": "productivity",
+      "website": "https://evernote.com",
+      "billing_descriptors": [
+        "EVERNOTE",
+        "BENDING SPOONS*EVERNOTE"
+      ],
+      "email_domains": [
+        "evernote.com"
+      ],
+      "checkout_domains": [
+        "www.evernote.com"
+      ],
+      "cancellation": {
+        "difficulty": "hard",
+        "direct_url": "https://www.evernote.com/Settings.action",
+        "requires_support_contact": false,
+        "dark_patterns": [
+          "retention_discount_maze",
+          "hidden_cancel_button",
+          "app_store_billing_lock"
+        ],
+        "notes": "Evernote presents multi-step retention discount screens and emphasizes note limits before allowing downgrade to Free.",
+        "steps": [
+          "Sign in at evernote.com and open Account Settings -> Billing.",
+          "Click 'Cancel your Evernote subscription'.",
+          "Scroll past retention discounts and confirm 'Downgrade to Free'."
+        ]
+      }
+    },
+    {
+      "id": "figma",
+      "name": "Figma",
+      "category": "design",
+      "website": "https://www.figma.com",
+      "billing_descriptors": [
+        "FIGMA",
+        "FIGMA.COM",
+        "FIGMA INC"
+      ],
+      "email_domains": [
+        "figma.com"
+      ],
+      "checkout_domains": [
+        "www.figma.com"
+      ],
+      "cancellation": {
+        "difficulty": "medium",
+        "direct_url": "https://www.figma.com/files",
+        "requires_support_contact": false,
+        "dark_patterns": [
+          "retention_discount_maze"
+        ],
+        "notes": "Removing paid seats separately from cancelling a team plan is important; unused full seats can still trigger true-up billing unless downgraded to viewer.",
+        "steps": [
+          "Open Figma as a team or organization admin and go to Admin -> Billing.",
+          "Review all paid Design/FigJam seats and downgrade unneeded editors to Viewer.",
+          "Click 'Cancel plan' under Plan settings and complete the confirmation dialog."
+        ]
+      }
+    },
+    {
+      "id": "github-copilot",
+      "name": "GitHub Copilot",
+      "category": "developer-tools",
+      "website": "https://github.com/features/copilot",
+      "billing_descriptors": [
+        "GITHUB",
+        "GITHUB.COM",
+        "GITHUB INC"
+      ],
+      "email_domains": [
+        "github.com"
+      ],
+      "checkout_domains": [
+        "github.com"
+      ],
+      "cancellation": {
+        "difficulty": "easy",
+        "direct_url": "https://github.com/settings/billing/summary",
+        "requires_support_contact": false,
+        "dark_patterns": [],
+        "steps": [
+          "Open github.com/settings/billing/summary.",
+          "Locate GitHub Copilot under 'Add-ons' or 'Subscriptions'.",
+          "Select 'Cancel' or 'Disable Copilot' and confirm."
+        ]
+      }
+    },
+    {
+      "id": "google-one",
+      "name": "Google One",
+      "category": "cloud-storage",
+      "website": "https://one.google.com",
+      "billing_descriptors": [
+        "GOOGLE *GOOGLE ONE",
+        "GOOGLE ONE",
+        "GOOGLE *STORAGE"
+      ],
+      "email_domains": [
+        "google.com"
+      ],
+      "checkout_domains": [
+        "one.google.com",
+        "play.google.com"
+      ],
+      "cancellation": {
+        "difficulty": "easy",
+        "direct_url": "https://one.google.com/settings",
+        "requires_support_contact": false,
+        "dark_patterns": [
+          "app_store_billing_lock"
+        ],
+        "notes": "If your usage exceeds the free 15 GB quota after cancellation, Gmail and Drive uploads may be paused.",
+        "steps": [
+          "Open one.google.com/settings.",
+          "Select 'Cancel membership' -> 'Cancel'.",
+          "Confirm cancellation; storage reverts at the end of the billing period."
+        ]
+      }
+    },
+    {
+      "id": "grammarly",
+      "name": "Grammarly Pro",
+      "category": "productivity",
+      "website": "https://www.grammarly.com",
+      "billing_descriptors": [
+        "GRAMMARLY",
+        "GRAMMARLY.COM"
+      ],
+      "email_domains": [
+        "grammarly.com"
+      ],
+      "checkout_domains": [
+        "www.grammarly.com"
+      ],
+      "cancellation": {
+        "difficulty": "medium",
+        "direct_url": "https://account.grammarly.com/subscription",
+        "requires_support_contact": false,
+        "dark_patterns": [
+          "retention_discount_maze",
+          "forced_pause_instead_of_cancel"
+        ],
+        "steps": [
+          "Sign in at account.grammarly.com/subscription.",
+          "Click 'Cancel Subscription' at the bottom of the page.",
+          "Decline the pause or discount offers and click 'Continue' until confirmed."
+        ]
+      }
+    },
+    {
+      "id": "hulu",
+      "name": "Hulu",
+      "category": "streaming",
+      "website": "https://www.hulu.com",
+      "billing_descriptors": [
+        "HULU",
+        "HULU.COM",
+        "HULUPLUS"
+      ],
+      "email_domains": [
+        "hulu.com",
+        "hulumail.com"
+      ],
+      "checkout_domains": [
+        "secure.hulu.com"
+      ],
+      "cancellation": {
+        "difficulty": "medium",
+        "direct_url": "https://secure.hulu.com/account",
+        "requires_support_contact": false,
+        "dark_patterns": [
+          "forced_pause_instead_of_cancel",
+          "retention_discount_maze",
+          "app_store_billing_lock"
+        ],
+        "notes": "Hulu presents a pause offer and retention discount screen before showing 'Continue to Cancel'.",
+        "steps": [
+          "Sign in at secure.hulu.com/account.",
+          "Scroll to 'Your Subscription' and click 'Cancel'.",
+          "Skip the pause subscription modal by choosing 'Continue to Cancel'.",
+          "Decline any retention promo and click 'Cancel Subscription'."
+        ]
+      }
+    },
+    {
+      "id": "jetbrains",
+      "name": "JetBrains All Products / IDE",
+      "category": "developer-tools",
+      "website": "https://www.jetbrains.com",
+      "billing_descriptors": [
+        "JETBRAINS",
+        "JETBRAINS AMERICAS",
+        "JETBRAINS S.R.O."
+      ],
+      "email_domains": [
+        "jetbrains.com"
+      ],
+      "checkout_domains": [
+        "account.jetbrains.com",
+        "www.jetbrains.com"
+      ],
+      "cancellation": {
+        "difficulty": "easy",
+        "direct_url": "https://account.jetbrains.com/licenses",
+        "requires_support_contact": false,
+        "dark_patterns": [],
+        "steps": [
+          "Sign in at account.jetbrains.com/licenses.",
+          "Click the active subscription license.",
+          "Select 'Cancel subscription' (or turn off auto-renewal) and confirm."
+        ]
+      }
+    },
+    {
+      "id": "linkedin-premium",
+      "name": "LinkedIn Premium",
+      "category": "productivity",
+      "website": "https://www.linkedin.com/premium",
+      "billing_descriptors": [
+        "LINKEDIN",
+        "LINKEDIN PREM",
+        "LINKEDIN.COM"
+      ],
+      "email_domains": [
+        "linkedin.com"
+      ],
+      "checkout_domains": [
+        "www.linkedin.com"
+      ],
+      "cancellation": {
+        "difficulty": "medium",
+        "direct_url": "https://www.linkedin.com/mypreferences/d/manage-subscription",
+        "requires_support_contact": false,
+        "dark_patterns": [
+          "retention_discount_maze",
+          "app_store_billing_lock"
+        ],
+        "steps": [
+          "Sign in on LinkedIn desktop web and click 'Me' -> 'Settings & Privacy'.",
+          "Go to Account preferences -> Subscriptions & payments -> Manage Premium account.",
+          "Click 'Cancel subscription' and step past the retention offer screens.",
+          "Confirm cancellation."
+        ]
+      }
+    },
+    {
+      "id": "max",
+      "name": "Max (HBO)",
+      "category": "streaming",
+      "website": "https://www.max.com",
+      "billing_descriptors": [
+        "MAX.COM",
+        "HBO MAX",
+        "WARNERMEDIA"
+      ],
+      "email_domains": [
+        "max.com",
+        "stream.max.com"
+      ],
+      "checkout_domains": [
+        "auth.max.com"
+      ],
+      "cancellation": {
+        "difficulty": "easy",
+        "direct_url": "https://auth.max.com/subscription",
+        "requires_support_contact": false,
+        "dark_patterns": [
+          "app_store_billing_lock"
+        ],
+        "steps": [
+          "Sign in at max.com and open Profile -> Subscription.",
+          "Click 'Cancel Your Subscription'.",
+          "Follow the prompt to confirm cancellation."
+        ]
+      }
+    },
+    {
+      "id": "microsoft-365",
+      "name": "Microsoft 365",
+      "category": "productivity",
+      "website": "https://www.microsoft.com/microsoft-365",
+      "billing_descriptors": [
+        "MICROSOFT*365",
+        "MSFT *E0",
+        "MICROSOFT*SUBSCRIPTION",
+        "MSBILL.INFO"
+      ],
+      "email_domains": [
+        "microsoft.com",
+        "accountprotection.microsoft.com"
+      ],
+      "checkout_domains": [
+        "account.microsoft.com"
+      ],
+      "cancellation": {
+        "difficulty": "medium",
+        "direct_url": "https://account.microsoft.com/services",
+        "requires_support_contact": false,
+        "dark_patterns": [
+          "retention_discount_maze",
+          "hidden_cancel_button"
+        ],
+        "notes": "Turning off recurring billing prevents future charges without immediately revoking remaining paid days.",
+        "steps": [
+          "Sign in at account.microsoft.com/services with the Microsoft account used to purchase.",
+          "Find Microsoft 365 and click 'Manage'.",
+          "Select 'Cancel subscription' (or 'Turn off recurring billing').",
+          "Scroll past any downgrade or discount offers and confirm cancellation."
+        ]
+      }
+    },
+    {
+      "id": "midjourney",
+      "name": "Midjourney",
+      "category": "ai-assistant",
+      "website": "https://www.midjourney.com",
+      "billing_descriptors": [
+        "MIDJOURNEY",
+        "MIDJOURNEY INC"
+      ],
+      "email_domains": [
+        "midjourney.com"
+      ],
+      "checkout_domains": [
+        "www.midjourney.com"
+      ],
+      "cancellation": {
+        "difficulty": "easy",
+        "direct_url": "https://www.midjourney.com/account",
+        "requires_support_contact": false,
+        "dark_patterns": [],
+        "steps": [
+          "Open midjourney.com/account and sign in.",
+          "Click 'Manage Subscription' under Billing & Payment.",
+          "Select 'Cancel Plan' and confirm."
+        ]
+      }
+    },
+    {
+      "id": "netflix",
+      "name": "Netflix",
+      "category": "streaming",
+      "website": "https://www.netflix.com",
+      "billing_descriptors": [
+        "NETFLIX.COM",
+        "NETFLIX *866",
+        "NETFLIX"
+      ],
+      "email_domains": [
+        "netflix.com",
+        "mailer.netflix.com"
+      ],
+      "checkout_domains": [
+        "www.netflix.com"
+      ],
+      "cancellation": {
+        "difficulty": "easy",
+        "direct_url": "https://www.netflix.com/cancelplan",
+        "requires_support_contact": false,
+        "dark_patterns": [
+          "app_store_billing_lock"
+        ],
+        "notes": "If billed through Apple, Google Play, or a mobile carrier bundle, cancellation must be performed on that third-party billing platform.",
+        "steps": [
+          "Sign in to Netflix and open Account settings.",
+          "Select 'Manage Membership' or go directly to netflix.com/cancelplan.",
+          "Click 'Finish Cancellation' to confirm.",
+          "Verify your email for cancellation confirmation and remaining access date."
+        ]
+      }
+    },
+    {
+      "id": "nordvpn",
+      "name": "NordVPN",
+      "category": "security",
+      "website": "https://nordvpn.com",
+      "billing_descriptors": [
+        "NORDVPN",
+        "NORDSEC",
+        "NORD ACCOUNT"
+      ],
+      "email_domains": [
+        "nordvpn.com",
+        "nordaccount.com"
+      ],
+      "checkout_domains": [
+        "my.nordaccount.com"
+      ],
+      "cancellation": {
+        "difficulty": "medium",
+        "direct_url": "https://my.nordaccount.com/billing/subscriptions/",
+        "requires_support_contact": false,
+        "dark_patterns": [
+          "retention_discount_maze",
+          "hidden_cancel_button",
+          "app_store_billing_lock"
+        ],
+        "notes": "NordVPN separates 'Cancel auto-renewal' inside the Billing -> Subscriptions tab and shows renewal discount popups.",
+        "steps": [
+          "Sign in at my.nordaccount.com.",
+          "Open Billing -> Subscriptions.",
+          "Click 'Manage' next to Auto-renewal and choose 'Cancel auto-renewal'.",
+          "Confirm through the retention prompt until auto-renewal shows as disabled."
+        ]
+      }
+    },
+    {
+      "id": "notion",
+      "name": "Notion",
+      "category": "productivity",
+      "website": "https://www.notion.so",
+      "billing_descriptors": [
+        "NOTION LABS",
+        "NOTION.SO",
+        "NOTION *PLUS"
+      ],
+      "email_domains": [
+        "notion.so",
+        "mail.notion.so"
+      ],
+      "checkout_domains": [
+        "www.notion.so"
+      ],
+      "cancellation": {
+        "difficulty": "easy",
+        "direct_url": "https://www.notion.so/my-account",
+        "requires_support_contact": false,
+        "dark_patterns": [
+          "app_store_billing_lock"
+        ],
+        "notes": "Workspace owner permissions are required to downgrade a paid Notion workspace.",
+        "steps": [
+          "Open Notion and select 'Settings & members' in the left sidebar.",
+          "Click 'Billing' -> 'Downgrade to Free' or 'Manage plan'.",
+          "Confirm the downgrade; note that extra members or large file uploads may become read-only."
+        ]
+      }
+    },
+    {
+      "id": "nytimes",
+      "name": "The New York Times",
+      "category": "news-media",
+      "website": "https://www.nytimes.com",
+      "billing_descriptors": [
+        "NYTIMES",
+        "NYT*NEW YORK TIMES",
+        "NEW YORK TIMES"
+      ],
+      "email_domains": [
+        "nytimes.com"
+      ],
+      "checkout_domains": [
+        "myaccount.nytimes.com"
+      ],
+      "cancellation": {
+        "difficulty": "hard",
+        "direct_url": "https://myaccount.nytimes.com/seg/subscription",
+        "requires_support_contact": true,
+        "dark_patterns": [
+          "requires_phone_or_chat_support",
+          "retention_discount_maze",
+          "hidden_cancel_button"
+        ],
+        "notes": "Depending on billing region or legacy plan, NYTimes may route cancellation through live chat or phone support.",
+        "steps": [
+          "Open myaccount.nytimes.com/seg/subscription and sign in.",
+          "Look for 'Cancel your subscription' under Subscription Overview.",
+          "If online self-cancel is blocked, open the chat cancellation link or call customer care.",
+          "Decline promotional retention pricing and request written email confirmation."
+        ],
+        "email_template": "Subject: Subscription Cancellation Request - [Your Account Email]\n\nHello New York Times Customer Care,\n\nI am writing to cancel my New York Times digital/print subscription effective immediately (or at the end of my current paid billing cycle) and stop all future recurring charges.\n\nAccount email: [Your Account Email]\nFull name: [Your Full Name]\n\nPlease send written confirmation of this cancellation.\n\nThank you,\n[Your Full Name]\n"
+      }
+    },
+    {
+      "id": "openai-chatgpt",
+      "name": "ChatGPT Plus / Pro (OpenAI)",
+      "category": "ai-assistant",
+      "website": "https://chatgpt.com",
+      "billing_descriptors": [
+        "OPENAI *CHATGPT",
+        "OPENAI",
+        "CHATGPT SUBSCRIPTION"
+      ],
+      "email_domains": [
+        "openai.com",
+        "tm.openai.com",
+        "email.openai.com"
+      ],
+      "checkout_domains": [
+        "chatgpt.com",
+        "pay.openai.com"
+      ],
+      "cancellation": {
+        "difficulty": "easy",
+        "direct_url": "https://chatgpt.com/#settings/Subscription",
+        "requires_support_contact": false,
+        "dark_patterns": [
+          "app_store_billing_lock"
+        ],
+        "notes": "Subscriptions started inside the iOS or Android app are managed via Apple App Store or Google Play.",
+        "steps": [
+          "Open chatgpt.com and click your profile icon.",
+          "Go to Settings -> Subscription -> Manage.",
+          "Click 'Cancel plan' on the Stripe billing portal page.",
+          "Confirm cancellation at least 24 hours before the next renewal date."
+        ]
+      }
+    },
+    {
+      "id": "perplexity",
+      "name": "Perplexity Pro",
+      "category": "ai-assistant",
+      "website": "https://www.perplexity.ai",
+      "billing_descriptors": [
+        "PERPLEXITY",
+        "PERPLEXITY AI"
+      ],
+      "email_domains": [
+        "perplexity.ai"
+      ],
+      "checkout_domains": [
+        "www.perplexity.ai"
+      ],
+      "cancellation": {
+        "difficulty": "easy",
+        "direct_url": "https://www.perplexity.ai/settings/account",
+        "requires_support_contact": false,
+        "dark_patterns": [
+          "app_store_billing_lock"
+        ],
+        "steps": [
+          "Open perplexity.ai/settings/account.",
+          "Click 'Manage Subscription' under Perplexity Pro.",
+          "Select 'Cancel Plan' on the Stripe billing portal and confirm."
+        ]
+      }
+    },
+    {
+      "id": "playstation-plus",
+      "name": "PlayStation Plus",
+      "category": "gaming",
+      "website": "https://www.playstation.com/ps-plus/",
+      "billing_descriptors": [
+        "PLAYSTATION",
+        "SONY INTERACTIVE",
+        "PSN"
+      ],
+      "email_domains": [
+        "playstation.com",
+        "sony.com"
+      ],
+      "checkout_domains": [
+        "www.playstation.com"
+      ],
+      "cancellation": {
+        "difficulty": "easy",
+        "direct_url": "https://www.playstation.com/acct/management",
+        "requires_support_contact": false,
+        "dark_patterns": [],
+        "steps": [
+          "Sign in at playstation.com/acct/management (or on PS5 Settings -> Users and Accounts -> Payment and Subscriptions).",
+          "Select 'Subscriptions' -> PlayStation Plus.",
+          "Click 'Cancel Subscription' and confirm."
+        ]
+      }
+    },
+    {
+      "id": "slack",
+      "name": "Slack",
+      "category": "communication",
+      "website": "https://slack.com",
+      "billing_descriptors": [
+        "SLACK",
+        "SLACK TECHNOLOGIES",
+        "SLACK.COM"
+      ],
+      "email_domains": [
+        "slack.com"
+      ],
+      "checkout_domains": [
+        "slack.com"
+      ],
+      "cancellation": {
+        "difficulty": "easy",
+        "direct_url": "https://slack.com/help/articles/218915077",
+        "requires_support_contact": false,
+        "dark_patterns": [],
+        "notes": "Only the Workspace Primary Owner can downgrade a paid Slack workspace to Free.",
+        "steps": [
+          "Open your Slack workspace in a browser and click your workspace name -> Settings & administration -> Billing.",
+          "Click 'Downgrade to Free' under the active plan.",
+          "Confirm the downgrade."
+        ]
+      }
+    },
+    {
+      "id": "spotify",
+      "name": "Spotify Premium",
+      "category": "music",
+      "website": "https://www.spotify.com",
+      "billing_descriptors": [
+        "SPOTIFY",
+        "SPOTIFY USA",
+        "SPOTIFY P"
+      ],
+      "email_domains": [
+        "spotify.com"
+      ],
+      "checkout_domains": [
+        "www.spotify.com"
+      ],
+      "cancellation": {
+        "difficulty": "medium",
+        "direct_url": "https://www.spotify.com/account/overview/",
+        "requires_support_contact": false,
+        "dark_patterns": [
+          "retention_discount_maze",
+          "app_store_billing_lock"
+        ],
+        "notes": "Partner-billed subscriptions (telecom or Apple/Google) must be cancelled through the billing partner.",
+        "steps": [
+          "Open spotify.com/account/overview and sign in.",
+          "Scroll to 'Your plan' and click 'Change plan'.",
+          "Scroll down to 'Cancel Spotify' and select 'Cancel Premium'.",
+          "Click through the confirmation screens until 'You've canceled your plan' appears."
+        ]
+      }
+    },
+    {
+      "id": "strava",
+      "name": "Strava Subscription",
+      "category": "fitness",
+      "website": "https://www.strava.com",
+      "billing_descriptors": [
+        "STRAVA",
+        "STRAVA.COM"
+      ],
+      "email_domains": [
+        "strava.com"
+      ],
+      "checkout_domains": [
+        "www.strava.com"
+      ],
+      "cancellation": {
+        "difficulty": "easy",
+        "direct_url": "https://www.strava.com/settings/my_account",
+        "requires_support_contact": false,
+        "dark_patterns": [
+          "app_store_billing_lock"
+        ],
+        "steps": [
+          "Open strava.com/settings/my_account on the web.",
+          "Under 'Membership', click 'Cancel Your Subscription' (or manage via Apple/Google Play if mobile-billed).",
+          "Confirm cancellation."
+        ]
+      }
+    },
+    {
+      "id": "vercel",
+      "name": "Vercel Pro",
+      "category": "developer-tools",
+      "website": "https://vercel.com",
+      "billing_descriptors": [
+        "VERCEL",
+        "VERCEL INC"
+      ],
+      "email_domains": [
+        "vercel.com"
+      ],
+      "checkout_domains": [
+        "vercel.com"
+      ],
+      "cancellation": {
+        "difficulty": "easy",
+        "direct_url": "https://vercel.com/dashboard",
+        "requires_support_contact": false,
+        "dark_patterns": [],
+        "notes": "Transfer or remove paid team seats and add-ons before downgrading to Hobby.",
+        "steps": [
+          "Open the Vercel team dashboard and go to Settings -> Billing.",
+          "Scroll to 'Plan' and click 'Downgrade to Hobby'.",
+          "Confirm the downgrade."
+        ]
+      }
+    },
+    {
+      "id": "xbox-game-pass",
+      "name": "Xbox Game Pass",
+      "category": "gaming",
+      "website": "https://www.xbox.com/xbox-game-pass",
+      "billing_descriptors": [
+        "MICROSOFT*XBOX",
+        "XBOX GAME PASS",
+        "MSBILL.INFO"
+      ],
+      "email_domains": [
+        "microsoft.com",
+        "xbox.com"
+      ],
+      "checkout_domains": [
+        "account.microsoft.com"
+      ],
+      "cancellation": {
+        "difficulty": "easy",
+        "direct_url": "https://account.microsoft.com/services",
+        "requires_support_contact": false,
+        "dark_patterns": [
+          "retention_discount_maze"
+        ],
+        "steps": [
+          "Sign in at account.microsoft.com/services.",
+          "Find Xbox Game Pass and click 'Manage'.",
+          "Click 'Cancel subscription' or 'Turn off recurring billing' and confirm."
+        ]
+      }
+    },
+    {
+      "id": "youtube-premium",
+      "name": "YouTube Premium",
+      "category": "streaming",
+      "website": "https://www.youtube.com/premium",
+      "billing_descriptors": [
+        "GOOGLE *YOUTUBE",
+        "YOUTUBE.COM",
+        "GOOGLE *YOUTUBEPREMIUM"
+      ],
+      "email_domains": [
+        "youtube.com",
+        "google.com"
+      ],
+      "checkout_domains": [
+        "www.youtube.com",
+        "pay.google.com"
+      ],
+      "cancellation": {
+        "difficulty": "easy",
+        "direct_url": "https://www.youtube.com/paid_memberships",
+        "requires_support_contact": false,
+        "dark_patterns": [
+          "forced_pause_instead_of_cancel",
+          "app_store_billing_lock"
+        ],
+        "notes": "YouTube offers a temporary pause option before the final cancel button.",
+        "steps": [
+          "Open youtube.com/paid_memberships while signed in to the billed Google account.",
+          "Click 'Manage membership' -> 'Deactivate'.",
+          "Choose 'Continue to cancel' instead of pausing.",
+          "Select a reason and confirm 'Cancel Premium'."
+        ]
+      }
+    },
+    {
+      "id": "zoom",
+      "name": "Zoom Workplace Pro",
+      "category": "communication",
+      "website": "https://zoom.us",
+      "billing_descriptors": [
+        "ZOOM.US",
+        "ZOOM VIDEO"
+      ],
+      "email_domains": [
+        "zoom.us"
+      ],
+      "checkout_domains": [
+        "zoom.us"
+      ],
+      "cancellation": {
+        "difficulty": "medium",
+        "direct_url": "https://zoom.us/billing",
+        "requires_support_contact": false,
+        "dark_patterns": [
+          "retention_discount_maze"
+        ],
+        "steps": [
+          "Sign in to the Zoom web portal as the account owner.",
+          "Go to Account Management -> Billing.",
+          "Find the active plan under 'Current Plans' and click 'Cancel Plan'.",
+          "Confirm cancellation and save the status screenshot."
+        ]
+      }
+    }
+  ]
+}

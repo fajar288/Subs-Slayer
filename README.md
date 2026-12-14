@@ -92,7 +92,9 @@ Subs-Slayer/
 ├── registry/
 │   ├── schemas/            # JSON Schema for vendor playbooks
 │   └── vendors/            # Community-maintained cancellation playbooks (*.yaml)
-├── scripts/                # Schema validation & good-first-issue helpers
+├── skills/
+│   └── subsslayer/         # External AI Agent Skill (npx skills add)
+├── scripts/                # Schema, skill & good-first-issue helpers
 ├── docs/
 │   ├── logo/               # Official SubsSlayer vector branding
 │   ├── screenshots/        # UI screenshots for documentation
@@ -127,8 +129,9 @@ pnpm run extension:build:edge
 
 ### Run Local Test & Audit Suite
 ```bash
-# 1. Validate all 38 community YAML playbooks against JSON Schema
+# 1. Validate all 38 community YAML playbooks and the External Agent Skill
 pnpm run validate:playbooks
+pnpm run validate:skill
 
 # 2. Frontend & Extension typecheck, lint, unit tests, and Playwright E2E
 pnpm run desktop:typecheck && pnpm run desktop:lint && pnpm run desktop:test
@@ -141,6 +144,41 @@ cargo test --workspace
 cargo clippy --workspace --all-targets -- -D warnings
 cargo deny check
 ```
+
+---
+
+## AI Agent Integration (External Skill)
+
+Use the **SubsSlayer Agent Skill** directly inside AI coding & productivity agents (**Antigravity**, **Claude Code**, **Cursor**, **Codex**, **Windsurf**, and **OpenCode**) to identify cryptic billing descriptors, surface dark-pattern warnings, follow step-by-step cancellation checklists, or author and validate new `registry/vendors/*.yaml` playbooks — even without opening the desktop vault.
+
+### Install via `npx skills`
+
+```bash
+npx skills add fajar288/Subs-Slayer
+```
+
+To inspect available skills before installing:
+
+```bash
+npx skills add fajar288/Subs-Slayer --list
+```
+
+### Offline Playbook Lookup & YAML Validation
+
+The skill bundles a zero-dependency, strictly read-only helper script (`skills/subsslayer/scripts/lookup-playbook.mjs`) backed by `skills/subsslayer/references/`:
+
+```bash
+# Identify a cryptic bank statement descriptor
+node skills/subsslayer/scripts/lookup-playbook.mjs --query "ADOBE *800-833"
+
+# Fetch a full cancellation playbook by vendor slug
+node skills/subsslayer/scripts/lookup-playbook.mjs --id nytimes
+
+# Validate a newly authored vendor YAML playbook locally
+node skills/subsslayer/scripts/lookup-playbook.mjs --validate-file registry/vendors/netflix.yaml
+```
+
+> **Privacy Guardrail:** The skill enforces strict zero-cloud and zero-PII rules: never paste raw card numbers, bank credentials, IMAP passwords, or `vault.db` secrets into an AI prompt.
 
 ---
 

@@ -43,6 +43,9 @@ jobs:
       - name: Validate all registry/vendors/*.yaml against vendor.schema.json
         run: pnpm run validate:playbooks
 
+      - name: Validate External Agent Skill (skills/subsslayer)
+        run: pnpm run validate:skill
+
   frontend-and-extension:
     name: Frontend, Extension & Playwright E2E
     runs-on: ubuntu-latest

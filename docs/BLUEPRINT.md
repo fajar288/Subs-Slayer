@@ -130,6 +130,12 @@ Subs-Slayer/
 │       ├── spotify.yaml
 │       └── ...
 │
+├── skills/
+│   └── subsslayer/                 # Open Agent Skill (npx skills add)
+│       ├── SKILL.md                # Progressive-disclosure workflows & zero-PII rules
+│       ├── references/             # Ringkasan schema, lookup guide & katalog vendor
+│       └── scripts/                # Helper read-only lookup & validasi YAML lokal
+│
 ├── docs/
 │   ├── BLUEPRINT.md
 │   ├── MVP.md
@@ -224,5 +230,6 @@ Setiap komponen SubsSlayer memisahkan *trust boundary* secara eksplisit agar dat
 | **Community YAML Playbooks <-> UI / `.ics` Exporter** | Injeksi URL `javascript:` di UI atau CRLF property injection di `.ics` | Seluruh tautan eksternal (`direct_url`, `checkout_url`) wajib lolos validasi `http://` / `https://` di Rust (`validate_playbook`) **dan** di komponen UI (`isSafeHttpUrl`); generator `.ics` wajib menyaring `\r`/`\n` dari properti `URL:` selain teks `SUMMARY`/`DESCRIPTION`. |
 | **External IMAP / Frankfurter API <-> Rust Core** | Slowloris/hanging socket, OOM dari lampiran email besar, redirect lintas host | Koneksi IMAP selalu memakai TLS + `EXAMINE` + `BODY.PEEK[]` dengan timeout eksplisit, sanitasi nama mailbox, dan batas ukuran payload; `update_currency_rates_online` hanya mengakses `https://api.frankfurter.app` tanpa mengikuti redirect eksternal. |
 | **GitHub Actions CI/CD (`.github/workflows/`)** | Penyalahgunaan token workflow atau mutasi tag action pihak ketiga | Workflow CI membatasi `permissions: contents: read`, memakai `persist-credentials: false`, serta mem-pin third-party actions ke commit SHA penuh. |
+| **AI Agent Skill (`skills/subsslayer`) <-> User Prompt & Repo** | Kebocoran PII finansial/kredensial ke LLM cloud atau pembacaan file sensitif oleh helper script | `SKILL.md` melarang input nomor kartu, kredensial bank/IMAP, dan `vault.db`; `lookup-playbook.mjs` murni *read-only*, memblokir traversal `..`/symlink, dan hanya memvalidasi `.yaml`/`.yml` <= 256 KiB. |
 
 Lihat daftar tindak lanjut detail pada [task.md (Section 5.1)](../task.md#51-security-hardening--vulnerability-remediation-bug-hunter-audit).

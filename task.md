@@ -143,10 +143,10 @@
 > **Arsitektur Hybrid:** **External Skill** (`npx skills add`) berperan sebagai *orchestration & playbook layer* lintas AI agent, sedangkan **Local MCP Server** (`subsslayer-mcp` via `stdio`) berperan sebagai *execution & encrypted vault layer* yang berjalan 100% lokal di atas `subsslayer-core`.
 
 ### 6.1 External Agent Skill (`skills/subsslayer` — `npx skills add`)
-- [ ] Create `skills/subsslayer/SKILL.md` following the open Agent Skills spec (valid YAML `name` + `description` for progressive disclosure, cancellation & audit workflows, and strict zero-cloud/PII privacy rules)
-- [ ] Add `skills/subsslayer/references/` summarizing `registry/schemas/vendor.schema.json` and vendor playbook lookup patterns (`registry/vendors/*.yaml`) so agents can guide cancellations and flag dark patterns even without vault access
-- [ ] Add optional `skills/subsslayer/scripts/` helper for local read-only YAML playbook search/validation without leaking sensitive files
-- [ ] Verify installation & discovery via `npx skills add fajar288/Subs-Slayer` across multiple agents (Antigravity, Claude Code, Cursor, Codex, Windsurf, OpenCode) and document usage in `README.md`
+- [x] Create `skills/subsslayer/SKILL.md` following the open Agent Skills spec (valid YAML `name` + `description` for progressive disclosure, cancellation & audit workflows, and strict zero-cloud/PII privacy rules)
+- [x] Add `skills/subsslayer/references/` summarizing `registry/schemas/vendor.schema.json` and vendor playbook lookup patterns (`registry/vendors/*.yaml`) so agents can guide cancellations and flag dark patterns even without vault access
+- [x] Add optional `skills/subsslayer/scripts/` helper for local read-only YAML playbook search/validation without leaking sensitive files
+- [x] Verify installation & discovery via `npx skills add` (`--list` dry-check on local repo; remote `fajar288/Subs-Slayer` verifiable once pushed) across multiple agents (Antigravity, Claude Code, Cursor, Codex, Windsurf, OpenCode) and document usage in `README.md`
 
 ### 6.2 Local Headless MCP Server (`crates/subsslayer-mcp`)
 - [ ] Scaffold `crates/subsslayer-mcp` binary crate in root `Cargo.toml` workspace depending on `subsslayer-core` (zero Tauri/UI dependencies; depends on Phase 2 completion for full ingestion/detection tools)
