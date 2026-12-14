@@ -4132,6 +4132,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "subsslayer-mcp"
+version = "0.1.0"
+dependencies = [
+ "jiff 1.1.1",
+ "serde",
+ "serde_json",
+ "subsslayer-core",
+ "tempfile",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "subtle"
 version = "2.6.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"

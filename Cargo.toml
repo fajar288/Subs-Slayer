@@ -1,6 +1,7 @@
 [workspace]
 members = [
     "crates/subsslayer-core",
+    "crates/subsslayer-mcp",
     "apps/desktop/src-tauri",
 ]
 resolver = "3"

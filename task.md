@@ -149,17 +149,17 @@
 - [x] Verify installation & discovery via `npx skills add` (`--list` dry-check on local repo; remote `fajar288/Subs-Slayer` verifiable once pushed) across multiple agents (Antigravity, Claude Code, Cursor, Codex, Windsurf, OpenCode) and document usage in `README.md`
 
 ### 6.2 Local Headless MCP Server (`crates/subsslayer-mcp`)
-- [ ] Scaffold `crates/subsslayer-mcp` binary crate in root `Cargo.toml` workspace depending on `subsslayer-core` (zero Tauri/UI dependencies; depends on Phase 2 completion for full ingestion/detection tools)
-- [ ] Implement MCP protocol over **`stdio`** (JSON-RPC 2.0 via `stdin`/`stdout`, with all diagnostics/logs strictly routed to `stderr`)
-- [ ] Expose read-only **MCP Resources** (`subsslayer://playbooks`, `subsslayer://playbooks/{vendor_id}`, `subsslayer://subscriptions/summary`)
-- [ ] Implement **MCP Tools** with proper MCP Tool Annotations (`readOnlyHint`, `destructiveHint`, `idempotentHint`):
-  - [ ] Playbooks: `search_playbooks`, `get_cancellation_guide`
-  - [ ] Vault & Detection: `list_subscriptions`, `get_upcoming_renewals`, `detect_price_creep`, `detect_overlaps`
-  - [ ] Ingestion & Export: `import_bank_file` (CSV/OFX/EML local path), `export_ics_calendar`
-- [ ] Enforce **Privacy & Vault Safety Guardrails**:
-  - [ ] Never expose SQLCipher keys or IMAP credentials from OS Keychain (`keyring`) to LLM context
-  - [ ] Redact/mask card numbers, account IDs, and raw PII from transaction descriptors before returning tool outputs
-  - [ ] Handle SQLite/SQLCipher busy timeout / locking safely when running alongside `apps/desktop`
+- [x] Scaffold `crates/subsslayer-mcp` binary crate in root `Cargo.toml` workspace depending on `subsslayer-core` (zero Tauri/UI dependencies; depends on Phase 2 completion for full ingestion/detection tools)
+- [x] Implement MCP protocol over **`stdio`** (JSON-RPC 2.0 via `stdin`/`stdout`, with all diagnostics/logs strictly routed to `stderr`)
+- [x] Expose read-only **MCP Resources** (`subsslayer://playbooks`, `subsslayer://playbooks/{vendor_id}`, `subsslayer://subscriptions/summary`)
+- [x] Implement **MCP Tools** with proper MCP Tool Annotations (`readOnlyHint`, `destructiveHint`, `idempotentHint`):
+  - [x] Playbooks: `search_playbooks`, `get_cancellation_guide`
+  - [x] Vault & Detection: `list_subscriptions`, `get_upcoming_renewals`, `detect_price_creep`, `detect_overlaps`
+  - [x] Ingestion & Export: `import_bank_file` (CSV/OFX/EML local path), `export_ics_calendar`
+- [x] Enforce **Privacy & Vault Safety Guardrails**:
+  - [x] Never expose SQLCipher keys or IMAP credentials from OS Keychain (`keyring`) to LLM context
+  - [x] Redact/mask card numbers, account IDs, and raw PII from transaction descriptors before returning tool outputs
+  - [x] Handle SQLite/SQLCipher busy timeout / locking safely when running alongside `apps/desktop`
 
 ### 6.3 Terminal Distribution & Multi-Agent Packaging (`npx` / Prebuilt Binaries)
 - [ ] Add lightweight Node.js CLI wrapper package (e.g., `packages/mcp-wrapper` published as `@subsslayer/mcp`) so users can launch via `npx -y @subsslayer/mcp` without a Rust toolchain

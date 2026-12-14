@@ -449,6 +449,22 @@ impl Database {
             .transpose()
     }
 
+    /// Lists all cached [`VendorPlaybook`] entries from SQLite ordered by id.
+    pub fn list_cached_playbooks(&self) -> Result<Vec<VendorPlaybook>> {
+        let mut stmt = self
+            .conn
+            .prepare("SELECT payload_json FROM vendor_playbooks ORDER BY id ASC")
+            .map_err(StorageError::Sqlite)?;
+        let mut rows = stmt.query([]).map_err(StorageError::Sqlite)?;
+        let mut out = Vec::new();
+        while let Some(row) = rows.next().map_err(StorageError::Sqlite)? {
+            let raw: String = row.get(0).map_err(StorageError::Sqlite)?;
+            let pb: VendorPlaybook = serde_json::from_str(&raw).map_err(StorageError::Json)?;
+            out.push(pb);
+        }
+        Ok(out)
+    }
+
     /// Inserts or updates an [`AlertRule`].
     pub fn upsert_alert_rule(&self, rule: &AlertRule) -> Result<()> {
         let trigger_kind = serde_json::to_string(&rule.trigger_kind).map_err(StorageError::Json)?;
@@ -628,6 +644,8 @@ fn configure_and_migrate(
     encryption_key: &str,
     enable_wal: bool,
 ) -> Result<()> {
+    conn.busy_timeout(std::time::Duration::from_millis(5000))
+        .map_err(StorageError::Sqlite)?;
     conn.pragma_update(None, "key", encryption_key)
         .map_err(StorageError::Sqlite)?;
     // Verify the key immediately against existing databases (triggers SQLITE_NOTADB on mismatch).
@@ -982,5 +1000,44 @@ mod tests {
         let count = db.sync_vendor_playbooks(registry.all(), now).unwrap();
         assert!(count >= 30);
         assert!(db.get_cached_playbook("netflix").unwrap().is_some());
+        assert_eq!(db.list_cached_playbooks().unwrap().len(), count);
+    }
+
+    #[test]
+    fn configures_busy_timeout_and_allows_concurrent_wal_handles() {
+        let dir = tempfile::tempdir().unwrap();
+        let db_path = dir.path().join("vault.db");
+        let now = Timestamp::now();
+        let usd = Currency::new("USD").unwrap();
+
+        let db_desktop = Database::open(&db_path, "concurrent-test-key").unwrap();
+        let timeout_ms: i64 = db_desktop
+            .conn
+            .query_row("PRAGMA busy_timeout", [], |row| row.get(0))
+            .unwrap();
+        assert!(timeout_ms >= 5000);
+
+        let sub = Subscription::new(
+            NewSubscription {
+                vendor_id: Some("netflix".to_owned()),
+                display_name: "Netflix".to_owned(),
+                category: "streaming".to_owned(),
+                price: Money::new(1599, usd),
+                billing_cycle: BillingCycle::Monthly,
+                next_billing_date: Some(jiff::civil::date(2026, 12, 20)),
+                is_trial: false,
+                trial_ends_at: None,
+                notes: None,
+            },
+            now,
+        )
+        .unwrap();
+        db_desktop.upsert_subscription(&sub).unwrap();
+
+        // Second handle (simulating headless MCP server alongside desktop app).
+        let db_mcp = Database::open(&db_path, "concurrent-test-key").unwrap();
+        let list = db_mcp.list_subscriptions(None).unwrap();
+        assert_eq!(list.len(), 1);
+        assert_eq!(list[0].display_name, "Netflix");
     }
 }

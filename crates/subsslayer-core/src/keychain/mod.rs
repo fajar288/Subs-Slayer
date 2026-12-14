@@ -159,6 +159,12 @@ impl<S: SecretStore> KeychainManager<S> {
         Self { store }
     }
 
+    /// Retrieves the 256-bit hex SQLCipher encryption key from the keychain without
+    /// creating one if absent.
+    pub fn get_db_key(&self) -> Result<Option<String>> {
+        self.store.get_secret(DB_KEY_ENTRY)
+    }
+
     /// Retrieves the 256-bit hex SQLCipher encryption key from the keychain,
     /// generating and persisting a fresh random key on first launch.
     pub fn get_or_create_db_key(&self) -> Result<String> {
@@ -223,8 +229,10 @@ mod tests {
     fn generates_and_reuses_db_key_and_imap_secrets() {
         let manager = KeychainManager::with_store(InMemorySecretStore::new());
 
+        assert_eq!(manager.get_db_key().unwrap(), None);
         let key1 = manager.get_or_create_db_key().unwrap();
         let key2 = manager.get_or_create_db_key().unwrap();
+        assert_eq!(manager.get_db_key().unwrap().as_deref(), Some(key1.as_str()));
         assert_eq!(key1.len(), 64);
         assert_eq!(key1, key2);
 
