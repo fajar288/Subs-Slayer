@@ -112,11 +112,28 @@
 - [ ] Create 10–15 `good first issue` vendor playbook tickets to welcome global contributors (15 tickets drafted in `docs/GOOD_FIRST_ISSUES.md` + `scripts/create-good-first-issues.ps1`; pending `GITHUB_TOKEN`/`gh` publish)
 - [ ] Tag `v0.1.0` and launch on GitHub, Show HN, Reddit (`r/opensource`, `r/privacy`, `r/rust`), and Product Hunt (deferred until CI is green on `main`)
 
-### 5.1 Security Hardening Backlog (Next Maintenance)
-- [ ] Upgrade `vitest` (`>=4.1.12`) across `apps/desktop` and `apps/extension` to resolve the 5 dev-only `pnpm audit` advisories (`tinypool` & `@vitest/mocker`)
-- [ ] Replace `"csp": null` in `apps/desktop/src-tauri/tauri.conf.json` with a strict WebView CSP (`default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; connect-src 'self'`) and audit `write_binary_file` / `export_vault_backup_json` path handling
-- [ ] Tighten `CorsLayer` in `apps/desktop/src-tauri/src/bridge.rs` from `allow_origin(Any)` to extension origins (`chrome-extension://` / `moz-extension://`) and log OS Keychain pairing-token initialization errors in `lib.rs`
-- [ ] Harden `.github/workflows/ci.yml` and `release.yml` with explicit minimal `permissions: contents: read` (on CI), commit-SHA pinning for third-party actions, and optional code-signing secrets (Windows/macOS) for future releases
+### 5.1 Security Hardening & Vulnerability Remediation (Bug-Hunter Audit)
+
+> **Catatan Audit:** Hasil audit *white-box* menyeluruh di `crates/subsslayer-core`, `apps/desktop`, `apps/extension`, dan `.github/workflows/`. Item bertanda **[Mandatory]** wajib diperbaiki sebelum rilis publik `v0.1.0` penuh; item **[Hardening]** dapat menyusul di maintenance track.
+
+- **WebView CSP & IPC Filesystem Boundary (`apps/desktop`):**
+  - [ ] **[Mandatory / High]** Aktifkan CSP WebView ketat di `apps/desktop/src-tauri/tauri.conf.json` (ganti `"csp": null` dengan mis. `default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; connect-src 'self'`)
+  - [ ] **[Mandatory / High]** Perketat command baca/tulis file di `apps/desktop/src-tauri/src/commands.rs` (`write_binary_file`, `export_vault_backup_json`, `export_ics_calendar`, `inspect_csv_file_headers`, `import_csv_transactions`, `import_ofx_transactions`, `scan_local_email_file`, `sync_playbooks_from_dir`): validasi canonical path, allowlist ekstensi (`.csv`, `.ofx`, `.qfx`, `.eml`, `.mbox`, `.ics`, `.json`, `.png`), dan batas ukuran file maksimum sebelum `fs::read` / `fs::write` (mencegah arbitrary file read/write & OOM jika WebView terkompromi)
+  - [ ] **[Hardening / Low]** Tambahkan opsi enkripsi passphrase (atau peringatan plaintext eksplisit) untuk ekspor `export_vault_backup_json` serta logging error saat `keychain.get_or_create_pairing_token()` gagal di `apps/desktop/src-tauri/src/lib.rs`
+- **Local Pairing Bridge (`apps/desktop/src-tauri/src/bridge.rs`):**
+  - [ ] **[Mandatory / High]** Ganti `CorsLayer::new().allow_origin(Any)` di `build_bridge_router` menjadi origin allowlist ketat (skema ekstensi `chrome-extension://` / `moz-extension://`) dan terapkan validasi header `Origin` pada `ws_handler` WebSocket handshake
+  - [ ] **[Mandatory / Medium]** Validasi `TrackTrialRequest.checkout_url` (harus `http://`/`https://` atau `None`) serta batasi panjang field teks (`display_name`, `notes`, `checkout_url`) dan rate-limit / body-limit pada endpoint bridge
+  - [ ] **[Hardening / Medium]** Pindahkan otentikasi WebSocket `/v1/ws` dari query string `?token=...` ke subprotocol/first-frame auth agar pairing token tidak pernah muncul di URL
+- **Browser Extension Privilege Separation & Safe URLs (`apps/extension` & Desktop UI):**
+  - [ ] **[Mandatory / Medium]** Validasi `sender.id === browser.runtime.id` dan tolak pesan istimewa (`SAVE_PAIRING_CONFIG`, `CLEAR_PAIRING_CONFIG`, `FLUSH_QUEUE`, `REMOVE_QUEUED_TRIAL`, `SYNC_VENDORS`, `GET_STATUS_SNAPSHOT`) yang dikirim dari `sender.tab` (content script di `http://*/*` / `https://*/*`) pada `apps/extension/entrypoints/background.ts`
+  - [ ] **[Mandatory / Medium]** Terapkan helper `isSafeHttpUrl` (`http:`/`https:` saja, tolak `javascript:`/`data:`) secara konsisten di `apps/desktop/src/components/SlayPlaybookDrawer.tsx` (`direct_url`) dan `apps/extension/src/popup/TrackTrialForm.tsx` (menyamai `dark-pattern-banner.ts`)
+- **Core Parsers, IMAP & `.ics` Export (`crates/subsslayer-core`):**
+  - [ ] **[Mandatory / Medium]** Sanitasi `URL:` di `crates/subsslayer-core/src/alerts/ics.rs` (`append_event`) dari karakter kontrol `\r`/`\n` serta verifikasi skema `http://`/`https://` untuk mencegah `.ics` property injection
+  - [ ] **[Mandatory / Medium]** Tambahkan `tokio::time::timeout` pada koneksi TCP/TLS/IMAP, sanitasi `config.mailbox` dari control characters, dan batas ukuran payload `BODY.PEEK[]` / `.mbox` di `crates/subsslayer-core/src/ingestion/imap.rs` dan `email.rs`
+  - [ ] **[Hardening / Low]** Pada `update_currency_rates_online` (`commands.rs`), atur `reqwest::redirect::Policy::none()` agar request kurs ke `api.frankfurter.app` tidak mengikuti redirect ke host lain
+- **Supply Chain & CI/CD Hygiene (`.github/workflows/` & `package.json`):**
+  - [ ] **[Hardening / Low]** Upgrade `vitest` (`>=4.1.12`) di `apps/desktop` & `apps/extension` untuk membersihkan 5 dev-only advisories (`tinypool` & `@vitest/mocker`)
+  - [ ] **[Hardening / Low]** Tambahkan `permissions: contents: read` di top-level `.github/workflows/ci.yml`, `persist-credentials: false` pada `actions/checkout@v4`, commit-SHA pinning untuk third-party actions di `ci.yml` & `release.yml`, `.github/dependabot.yml`, dan code-signing secrets (Windows/macOS) untuk rilis mendatang
 
 ---
 

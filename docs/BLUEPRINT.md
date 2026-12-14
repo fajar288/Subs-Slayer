@@ -209,3 +209,20 @@ Karena kamu ingin belajar Rust sambil membangun SubsSlayer:
 3. **Tahap 3 (SQLite & Enkripsi):** Bangun `storage/` (belajar lifetime/borrowing sederhana dengan `rusqlite` dan manajemen *connection*).
 4. **Tahap 4 (Async Rust & Networking):** Bangun `ingestion/imap.rs` dengan `tokio` dan `async-imap`.
 5. **Tahap 5 (FFI / IPC):** Sambungkan `subsslayer-core` ke `apps/desktop/src-tauri` lewat `#[tauri::command]`.
+
+---
+
+## 7. Security Architecture, Trust Boundaries & Hardening Invariants
+
+Setiap komponen SubsSlayer memisahkan *trust boundary* secara eksplisit agar data finansial lokal dan kredensial pengguna tetap terlindungi:
+
+| Trust Boundary | Risiko Utama | Invarian Wajib |
+| :--- | :--- | :--- |
+| **Desktop WebView <-> Tauri Rust (`commands.rs`, `tauri.conf.json`)** | XSS / kompromi WebView membaca atau menimpa file lokal via IPC | WebView wajib memakai **strict CSP** (tanpa `unsafe-eval`/remote scripts); seluruh command baca/tulis (`fs::read`, `fs::write`) wajib memvalidasi canonical path, ekstensi yang diizinkan (`.csv`, `.ofx`, `.qfx`, `.eml`, `.mbox`, `.ics`, `.json`, `.png`), dan batas ukuran file. |
+| **Browser / Website <-> Local Pairing Bridge (`127.0.0.1:47832`)** | Situs web pihak ketiga melakukan fingerprinting `/health` atau mencoba CSWSH/spam | Bridge hanya bind ke `127.0.0.1`, memvalidasi 256-bit Bearer token dengan `constant_time_eq`, membatasi CORS & WebSocket `Origin` ke skema ekstensi browser (`chrome-extension://`, `moz-extension://`), serta menolak token kosong (*fail-closed*). |
+| **Content Script (`http://*/*`) <-> Extension Background (`background.ts`)** | Halaman web/content-script memanggil aksi pairing sensitif | `runtime.onMessage` wajib memverifikasi `sender.id === browser.runtime.id` dan **menolak** pesan sensitif (`SAVE_PAIRING_CONFIG`, `CLEAR_PAIRING_CONFIG`, `FLUSH_QUEUE`, `REMOVE_QUEUED_TRIAL`, `SYNC_VENDORS`) jika berasal dari `sender.tab` (hanya popup ekstensi yang diizinkan). |
+| **Community YAML Playbooks <-> UI / `.ics` Exporter** | Injeksi URL `javascript:` di UI atau CRLF property injection di `.ics` | Seluruh tautan eksternal (`direct_url`, `checkout_url`) wajib lolos validasi `http://` / `https://` di Rust (`validate_playbook`) **dan** di komponen UI (`isSafeHttpUrl`); generator `.ics` wajib menyaring `\r`/`\n` dari properti `URL:` selain teks `SUMMARY`/`DESCRIPTION`. |
+| **External IMAP / Frankfurter API <-> Rust Core** | Slowloris/hanging socket, OOM dari lampiran email besar, redirect lintas host | Koneksi IMAP selalu memakai TLS + `EXAMINE` + `BODY.PEEK[]` dengan timeout eksplisit, sanitasi nama mailbox, dan batas ukuran payload; `update_currency_rates_online` hanya mengakses `https://api.frankfurter.app` tanpa mengikuti redirect eksternal. |
+| **GitHub Actions CI/CD (`.github/workflows/`)** | Penyalahgunaan token workflow atau mutasi tag action pihak ketiga | Workflow CI membatasi `permissions: contents: read`, memakai `persist-credentials: false`, serta mem-pin third-party actions ke commit SHA penuh. |
+
+Lihat daftar tindak lanjut detail pada [task.md (Section 5.1)](../task.md#51-security-hardening--vulnerability-remediation-bug-hunter-audit).
