@@ -26,7 +26,9 @@
     "extension:build:edge": "pnpm --filter @subsslayer/extension build:edge",
     "extension:typecheck": "pnpm --filter @subsslayer/extension typecheck",
     "extension:lint": "pnpm --filter @subsslayer/extension lint",
-    "extension:test": "pnpm --filter @subsslayer/extension test"
+    "extension:test": "pnpm --filter @subsslayer/extension test",
+    "mcp:check": "pnpm --filter @subsslayer/mcp check",
+    "mcp:test": "pnpm --filter @subsslayer/mcp test"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",

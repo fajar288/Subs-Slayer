@@ -46,6 +46,11 @@ jobs:
       - name: Validate External Agent Skill (skills/subsslayer)
         run: pnpm run validate:skill
 
+      - name: Check and test @subsslayer/mcp CLI wrapper
+        run: |
+          pnpm run mcp:check
+          pnpm run mcp:test
+
   frontend-and-extension:
     name: Frontend, Extension & Playwright E2E
     runs-on: ubuntu-latest

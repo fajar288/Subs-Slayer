@@ -84,10 +84,13 @@ Most subscription trackers require handing over your bank login credentials or f
 Subs-Slayer/
 ├── .github/workflows/      # CI checks (ci.yml) & cross-platform release builds (release.yml)
 ├── crates/
-│   └── subsslayer-core/    # Pure Rust parsing, detection, playbook & storage engine
+│   ├── subsslayer-core/    # Pure Rust parsing, detection, playbook & storage engine
+│   └── subsslayer-mcp/     # Local headless MCP server (JSON-RPC 2.0 over stdio)
 ├── apps/
 │   ├── desktop/            # Tauri v2 desktop shell + React/TypeScript UI
 │   └── extension/          # WXT Manifest V3 browser extension
+├── packages/
+│   └── mcp-wrapper/        # Zero-dep @subsslayer/mcp CLI launcher (npx -y @subsslayer/mcp)
 ├── e2e/                    # Playwright E2E suite (desktop UI + MV3 extension)
 ├── registry/
 │   ├── schemas/            # JSON Schema for vendor playbooks
@@ -129,9 +132,10 @@ pnpm run extension:build:edge
 
 ### Run Local Test & Audit Suite
 ```bash
-# 1. Validate all 38 community YAML playbooks and the External Agent Skill
+# 1. Validate all 38 community YAML playbooks, External Agent Skill, and MCP wrapper
 pnpm run validate:playbooks
 pnpm run validate:skill
+pnpm run mcp:check && pnpm run mcp:test
 
 # 2. Frontend & Extension typecheck, lint, unit tests, and Playwright E2E
 pnpm run desktop:typecheck && pnpm run desktop:lint && pnpm run desktop:test
@@ -179,6 +183,82 @@ node skills/subsslayer/scripts/lookup-playbook.mjs --validate-file registry/vend
 ```
 
 > **Privacy Guardrail:** The skill enforces strict zero-cloud and zero-PII rules: never paste raw card numbers, bank credentials, IMAP passwords, or `vault.db` secrets into an AI prompt.
+
+---
+
+## Local MCP Server (`npx -y @subsslayer/mcp`)
+
+SubsSlayer includes a 100% local headless **Model Context Protocol (MCP)** server ([crates/subsslayer-mcp](./crates/subsslayer-mcp)) over `stdio` backed directly by `subsslayer-core` and your encrypted SQLCipher vault, plus a zero-dependency launcher ([packages/mcp-wrapper](./packages/mcp-wrapper)) so AI clients can run it via `npx` without a Rust toolchain.
+
+### Exposed MCP Capabilities
+
+- **Read-Only Resources:**
+  - `subsslayer://playbooks` — Catalog of community vendor cancellation playbooks & dark-pattern metadata
+  - `subsslayer://playbooks/{vendor_id}` — Full step-by-step cancellation checklist & email template for a vendor
+  - `subsslayer://subscriptions/summary` — Redacted active/trial/slayed counts, annualized currency totals, and upcoming 14-day renewals
+- **Tools (with MCP Tool Annotations):**
+  - Playbooks (`readOnlyHint`): `search_playbooks`, `get_cancellation_guide`
+  - Vault & Detection (`readOnlyHint`): `list_subscriptions`, `get_upcoming_renewals`, `detect_price_creep`, `detect_overlaps`
+  - Ingestion & Export (`idempotentHint`): `import_bank_file` (local `.csv`/`.ofx`/`.qfx`/`.eml`/`.mbox` with `dry_run` support), `export_ics_calendar`
+- **Privacy & Safety Guardrails:** SQLCipher keys and IMAP credentials stay strictly in your OS Keychain (`keyring`), card/IBAN/account/email PII is redacted before tool outputs are returned, and SQLite WAL + `busy_timeout` (5000 ms) allow safe concurrent access alongside SubsSlayer Desktop.
+
+### Client Setup Snippets
+
+#### Claude Desktop (`claude_desktop_config.json`) & Antigravity (`mcp_config.json`)
+
+```json
+{
+  "mcpServers": {
+    "subsslayer": {
+      "command": "npx",
+      "args": ["-y", "@subsslayer/mcp"]
+    }
+  }
+}
+```
+
+#### Claude Code (`.mcp.json` in project root)
+
+```json
+{
+  "mcpServers": {
+    "subsslayer": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@subsslayer/mcp"]
+    }
+  }
+}
+```
+
+#### Cursor (`.cursor/mcp.json`)
+
+```json
+{
+  "mcpServers": {
+    "subsslayer": {
+      "command": "npx",
+      "args": ["-y", "@subsslayer/mcp"]
+    }
+  }
+}
+```
+
+#### VS Code (`.vscode/mcp.json`)
+
+```json
+{
+  "servers": {
+    "subsslayer": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@subsslayer/mcp"]
+    }
+  }
+}
+```
+
+> **Optional Overrides:** Pass `["-y", "@subsslayer/mcp", "--db", "/path/to/vault.db", "--playbooks", "/path/to/registry/vendors"]` or set `SUBSSLAYER_DB_PATH` / `SUBSSLAYER_PLAYBOOKS_DIR` / `SUBSSLAYER_MCP_BIN` in the server's `env` block. If building from source instead of `npx`, set `"command": "cargo"` with `"args": ["run", "--quiet", "--release", "-p", "subsslayer-mcp"]`.
 
 ---
 

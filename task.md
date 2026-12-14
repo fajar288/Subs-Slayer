@@ -162,7 +162,7 @@
   - [x] Handle SQLite/SQLCipher busy timeout / locking safely when running alongside `apps/desktop`
 
 ### 6.3 Terminal Distribution & Multi-Agent Packaging (`npx` / Prebuilt Binaries)
-- [ ] Add lightweight Node.js CLI wrapper package (e.g., `packages/mcp-wrapper` published as `@subsslayer/mcp`) so users can launch via `npx -y @subsslayer/mcp` without a Rust toolchain
-- [ ] Extend `.github/workflows/release.yml` to build and publish `subsslayer-mcp` binaries for `win32-x64`, `darwin-arm64`, `darwin-x64`, and `linux-x64`
-- [ ] Document copy-paste `mcp_config.json` / `.mcp.json` setup snippets for Claude Desktop/Code, Cursor, Antigravity, and VS Code in `README.md`
+- [x] Add lightweight Node.js CLI wrapper package (e.g., `packages/mcp-wrapper` published as `@subsslayer/mcp`) so users can launch via `npx -y @subsslayer/mcp` without a Rust toolchain
+- [x] Extend `.github/workflows/release.yml` to build and publish `subsslayer-mcp` binaries for `win32-x64`, `darwin-arm64`, `darwin-x64`, and `linux-x64`
+- [x] Document copy-paste `mcp_config.json` / `.mcp.json` setup snippets for Claude Desktop/Code, Cursor, Antigravity, and VS Code in `README.md`
 

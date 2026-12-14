@@ -1,0 +1,46 @@
+{
+  "name": "@subsslayer/mcp",
+  "version": "0.1.0",
+  "description": "Zero-dependency launcher for the SubsSlayer local headless MCP server (stdio)",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/fajar288/Subs-Slayer.git",
+    "directory": "packages/mcp-wrapper"
+  },
+  "homepage": "https://github.com/fajar288/Subs-Slayer#local-mcp-server-npx-y-subsslayermcp",
+  "keywords": [
+    "subsslayer",
+    "mcp",
+    "model-context-protocol",
+    "subscriptions",
+    "privacy",
+    "local-first"
+  ],
+  "type": "module",
+  "main": "./src/index.mjs",
+  "bin": {
+    "subsslayer-mcp": "./bin/subsslayer-mcp.mjs"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "os": [
+    "win32",
+    "darwin",
+    "linux"
+  ],
+  "cpu": [
+    "x64",
+    "arm64"
+  ],
+  "scripts": {
+    "check": "node --check bin/subsslayer-mcp.mjs && node --check src/index.mjs && node --check test/wrapper.test.mjs",
+    "test": "node --test test/wrapper.test.mjs"
+  }
+}
