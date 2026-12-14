@@ -133,7 +133,7 @@ jobs:
           files: release-extension/*.zip
 
       - name: Upload extension ZIP workflow artifacts
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: subsslayer-extension-zips
           path: release-extension/*.zip
@@ -206,7 +206,7 @@ jobs:
           Get-ChildItem dist-mcp/out/
 
       - name: Upload MCP binary artifact
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: subsslayer-mcp-${{ matrix.id }}
           path: dist-mcp/out/${{ matrix.archive }}
@@ -231,7 +231,7 @@ jobs:
           cat subsslayer-mcp-SHA256SUMS.txt
 
       - name: Upload combined MCP release artifacts
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: subsslayer-mcp-release
           path: release-mcp/*
