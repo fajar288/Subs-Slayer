@@ -1,6 +1,7 @@
 import { browser } from "wxt/browser";
 import { defineBackground } from "wxt/utils/define-background";
 import { ExtensionRuntime } from "../src/background/extension-runtime";
+import { routeExtensionMessage } from "../src/background/message-router";
 import type { ExtensionMessage } from "../src/messaging/protocol";
 import { createBrowserStorageAdapter } from "../src/types/storage";
 
@@ -37,7 +38,24 @@ export default defineBackground(() => {
       return false;
     }
 
-    void handleMessage(runtime, ready, message, sender.tab?.id)
+    void routeExtensionMessage(
+      runtime,
+      ready,
+      message,
+      { id: sender.id, url: sender.url, tab: sender.tab },
+      browser.runtime.id,
+      {
+        queryActiveTabId: async () => {
+          const [activeTab] = await browser.tabs.query({ active: true, currentWindow: true });
+          return activeTab?.id;
+        },
+        requestPageDetection: (tabId) =>
+          browser.tabs.sendMessage(tabId, {
+            type: "REQUEST_PAGE_DETECTION",
+          } satisfies ExtensionMessage),
+      },
+      browser.runtime.getURL(""),
+    )
       .then((result) => sendResponse({ ok: true, data: result }))
       .catch((err) =>
         sendResponse({
@@ -49,72 +67,6 @@ export default defineBackground(() => {
     return true;
   });
 });
-
-async function handleMessage(
-  runtime: ExtensionRuntime,
-  ready: Promise<unknown>,
-  message: ExtensionMessage,
-  senderTabId?: number,
-): Promise<unknown> {
-  await ready;
-
-  switch (message.type) {
-    case "DETECTION_REPORT": {
-      if (typeof senderTabId === "number") {
-        runtime.setTabDetection(senderTabId, message.payload);
-      }
-      return { ok: true };
-    }
-    case "GET_ACTIVE_DETECTION": {
-      let targetTabId = message.tabId;
-      if (typeof targetTabId !== "number") {
-        const [activeTab] = await browser.tabs.query({ active: true, currentWindow: true });
-        targetTabId = activeTab?.id;
-      }
-      if (typeof targetTabId !== "number") {
-        return null;
-      }
-      const cached = runtime.getTabDetection(targetTabId);
-      if (cached) {
-        return cached;
-      }
-      // MV3 service workers can sleep and lose in-memory tab state; re-query the tab directly.
-      try {
-        const response = (await browser.tabs.sendMessage(targetTabId, {
-          type: "REQUEST_PAGE_DETECTION",
-        } satisfies ExtensionMessage)) as { ok: boolean; data?: unknown } | undefined;
-        if (response?.ok && response.data) {
-          const fresh = response.data as Parameters<typeof runtime.setTabDetection>[1];
-          runtime.setTabDetection(targetTabId, fresh);
-          return fresh;
-        }
-      } catch {
-        // Tab may be a privileged browser page (chrome://, about:) with no content script.
-      }
-      return null;
-    }
-    case "GET_STATUS_SNAPSHOT":
-      return runtime.getStatusSnapshot();
-    case "SAVE_PAIRING_CONFIG":
-      return runtime.savePairing(
-        message.payload.rawInput,
-        message.payload.host,
-        message.payload.port,
-      );
-    case "CLEAR_PAIRING_CONFIG":
-      return runtime.clearPairing();
-    case "TRACK_TRIAL":
-      return runtime.trackTrial(message.payload);
-    case "FLUSH_QUEUE":
-      return runtime.flushQueue();
-    case "REMOVE_QUEUED_TRIAL":
-      return runtime.removeQueuedTrial(message.queueId);
-    case "SYNC_VENDORS":
-      return runtime.syncVendorsNow();
-    default:
-      return null;
-  }
-}
 
 async function updateActionBadge(queueCount: number): Promise<void> {
   try {

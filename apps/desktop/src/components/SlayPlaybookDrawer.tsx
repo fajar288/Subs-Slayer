@@ -3,6 +3,7 @@ import { AlertTriangle, Check, Copy, ExternalLink, Mail, Skull } from "lucide-re
 import { Button } from "@/components/ui/button";
 import { DialogFrame } from "@/components/ui/dialog";
 import { useI18n } from "@/i18n/I18nContext";
+import { isSafeHttpUrl } from "@/lib/format";
 import type { SubscriptionDto, VendorPlaybookDto } from "@/lib/ipc";
 
 interface SlayPlaybookDrawerProps {
@@ -44,6 +45,10 @@ export function SlayPlaybookDrawer({
   const [slaying, setSlaying] = useState(false);
 
   const storageKey = playbook ? `${CHECKLIST_STORAGE_PREFIX}${playbook.id}` : "";
+  const safeDirectUrl =
+    playbook?.cancellation.direct_url && isSafeHttpUrl(playbook.cancellation.direct_url)
+      ? playbook.cancellation.direct_url.trim()
+      : null;
 
   useEffect(() => {
     if (!open || !playbook) return;
@@ -127,10 +132,10 @@ export function SlayPlaybookDrawer({
               )}
             </div>
 
-            {playbook.cancellation.direct_url && (
+            {safeDirectUrl && (
               <div className="flex flex-wrap items-center gap-2">
                 <a
-                  href={playbook.cancellation.direct_url}
+                  href={safeDirectUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex min-h-10 items-center gap-2 rounded-md bg-[var(--primary)] px-3.5 py-2 text-xs font-medium text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)]"
@@ -141,7 +146,7 @@ export function SlayPlaybookDrawer({
                 <Button
                   size="sm"
                   variant="outline"
-                  onClick={() => copyText(playbook.cancellation.direct_url ?? "", "url")}
+                  onClick={() => copyText(safeDirectUrl, "url")}
                 >
                   {copiedField === "url" ? (
                     <Check className="h-3.5 w-3.5" aria-hidden="true" />

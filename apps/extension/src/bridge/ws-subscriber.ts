@@ -14,6 +14,7 @@ export interface WsSubscriberCallbacks {
 export class BridgeWsSubscriber {
   private socket: WebSocket | null = null;
   private activeUrl: string | null = null;
+  private activeToken: string | null = null;
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
   private pingTimer: ReturnType<typeof setInterval> | null = null;
   private reconnectAttempt = 0;
@@ -24,19 +25,26 @@ export class BridgeWsSubscriber {
     this.callbacks = callbacks;
   }
 
-  connect(wsUrl: string): void {
-    if (this.activeUrl === wsUrl && this.socket && this.socket.readyState <= WebSocket.OPEN) {
+  connect(wsUrl: string, token: string): void {
+    if (
+      this.activeUrl === wsUrl &&
+      this.activeToken === token &&
+      this.socket &&
+      this.socket.readyState <= WebSocket.OPEN
+    ) {
       return;
     }
     this.disconnect();
     this.stopped = false;
     this.activeUrl = wsUrl;
-    this.openSocket(wsUrl);
+    this.activeToken = token;
+    this.openSocket(wsUrl, token);
   }
 
   disconnect(): void {
     this.stopped = true;
     this.activeUrl = null;
+    this.activeToken = null;
     this.clearTimers();
     if (this.socket) {
       try {
@@ -48,7 +56,7 @@ export class BridgeWsSubscriber {
     }
   }
 
-  private openSocket(wsUrl: string): void {
+  private openSocket(wsUrl: string, token: string): void {
     if (this.stopped) return;
     let ws: WebSocket;
     try {
@@ -61,6 +69,7 @@ export class BridgeWsSubscriber {
     this.socket = ws;
     ws.addEventListener("open", () => {
       this.reconnectAttempt = 0;
+      ws.send(JSON.stringify({ type: "auth", token }));
       this.callbacks.onConnected?.();
       this.startPing(ws);
     });
@@ -103,15 +112,16 @@ export class BridgeWsSubscriber {
   }
 
   private scheduleReconnect(): void {
-    if (this.stopped || !this.activeUrl || this.reconnectTimer) {
+    if (this.stopped || !this.activeUrl || !this.activeToken || this.reconnectTimer) {
       return;
     }
     const delayMs = Math.min(30_000, 2000 * 2 ** Math.min(this.reconnectAttempt, 4));
     this.reconnectAttempt += 1;
     const url = this.activeUrl;
+    const token = this.activeToken;
     this.reconnectTimer = setTimeout(() => {
       this.reconnectTimer = null;
-      this.openSocket(url);
+      this.openSocket(url, token);
     }, delayMs);
   }
 

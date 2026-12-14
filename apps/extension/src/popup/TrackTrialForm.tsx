@@ -9,6 +9,7 @@ import {
   formatDarkPatternLabel,
   formatDifficultyLabel,
   inputStringToMinorUnits,
+  isSafeHttpUrl,
   minorUnitsToInputString,
   POPULAR_CURRENCIES,
   selectValueToBillingCycle,
@@ -170,9 +171,9 @@ export function TrackTrialForm({ detection, onSubmitTrial }: TrackTrialFormProps
             </p>
           )}
 
-          {vendor.cancellation.direct_url && (
+          {isSafeHttpUrl(vendor.cancellation.direct_url) && (
             <a
-              href={vendor.cancellation.direct_url}
+              href={vendor.cancellation.direct_url.trim()}
               target="_blank"
               rel="noopener noreferrer"
               className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-xs font-medium text-[var(--primary-text)] underline underline-offset-2 hover:opacity-85"

@@ -61,10 +61,14 @@ export class BridgeClient {
     const safeHost = normalizeLoopbackHost(config.host);
     const safePort = normalizeBridgePort(config.port);
     this.baseUrl = `http://${safeHost}:${safePort}`;
-    this.wsUrl = `ws://${safeHost}:${safePort}/v1/ws?token=${encodeURIComponent(config.token)}`;
+    this.wsUrl = `ws://${safeHost}:${safePort}/v1/ws`;
     this.token = config.token;
     this.fetchImpl = options?.fetchImpl ?? ((input, init) => fetch(input, init));
     this.timeoutMs = options?.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+  }
+
+  get wsToken(): string {
+    return this.token;
   }
 
   /**

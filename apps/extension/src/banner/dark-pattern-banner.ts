@@ -4,6 +4,7 @@ import {
   defaultTrialEndDate,
   formatDarkPatternLabel,
   formatDifficultyLabel,
+  isSafeHttpUrl,
 } from "../popup/format";
 import type { TrackTrialRequest } from "../types/bridge";
 
@@ -298,16 +299,6 @@ export function markBannerDismissedForHost(hostname: string): void {
     window.sessionStorage.setItem(`${DISMISS_STORAGE_PREFIX}${hostname}`, "1");
   } catch {
     // Ignore storage errors on sandboxed iframes/origins.
-  }
-}
-
-function isSafeHttpUrl(rawUrl: string | null | undefined): rawUrl is string {
-  if (!rawUrl) return false;
-  try {
-    const parsed = new URL(rawUrl);
-    return parsed.protocol === "https:" || parsed.protocol === "http:";
-  } catch {
-    return false;
   }
 }
 

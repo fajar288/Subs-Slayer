@@ -11,6 +11,11 @@ use crate::playbooks::PlaybookRegistry;
 
 use super::parse::{DateFormat, DecimalSeparator, parse_decimal_amount_minor, parse_global_date};
 
+/// Maximum `.eml` message payload size accepted by the local parser (25 MiB).
+pub const MAX_EML_PAYLOAD_BYTES: usize = 25 * 1024 * 1024;
+/// Maximum `.mbox` archive payload size accepted by the local parser (100 MiB).
+pub const MAX_MBOX_PAYLOAD_BYTES: usize = 100 * 1024 * 1024;
+
 /// Classification of a subscription-related email message.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -46,6 +51,14 @@ pub fn parse_eml_finding(
     raw_eml: &[u8],
     registry: &PlaybookRegistry,
 ) -> Result<Option<ExtractedEmailFinding>> {
+    if raw_eml.len() > MAX_EML_PAYLOAD_BYTES {
+        return Err(SubsSlayerError::Ingestion(IngestionError::EmailParse(
+            format!(
+                ".eml payload exceeds maximum allowed size of {} bytes",
+                MAX_EML_PAYLOAD_BYTES
+            ),
+        )));
+    }
     if raw_eml.trim_ascii().is_empty() {
         return Err(SubsSlayerError::Ingestion(IngestionError::EmailParse(
             "empty .eml payload".to_owned(),
@@ -148,6 +161,14 @@ pub fn parse_mbox_findings(
     raw_mbox: &[u8],
     registry: &PlaybookRegistry,
 ) -> Result<Vec<ExtractedEmailFinding>> {
+    if raw_mbox.len() > MAX_MBOX_PAYLOAD_BYTES {
+        return Err(SubsSlayerError::Ingestion(IngestionError::EmailParse(
+            format!(
+                ".mbox payload exceeds maximum allowed size of {} bytes",
+                MAX_MBOX_PAYLOAD_BYTES
+            ),
+        )));
+    }
     let mut findings = Vec::new();
     for item in MessageIterator::new(raw_mbox) {
         let mbox_msg = item.map_err(|err| {
@@ -573,5 +594,13 @@ Enjoy your 14-day free trial of ChatGPT Plus ($20.00 /month).
             findings[1].trial_ends_at,
             Some(jiff::civil::date(2026, 12, 16))
         );
+    }
+
+    #[test]
+    fn rejects_oversized_eml_payloads() {
+        let registry = load_test_registry();
+        let oversized = vec![b'a'; MAX_EML_PAYLOAD_BYTES + 1];
+        let err = parse_eml_finding(&oversized, &registry).unwrap_err();
+        assert!(err.to_string().contains("maximum allowed size"));
     }
 }

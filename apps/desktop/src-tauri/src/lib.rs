@@ -28,7 +28,13 @@ pub fn run() {
             let playbooks = load_default_playbooks(resource_dir.as_deref());
 
             let keychain = KeychainManager::system();
-            let pairing_token = keychain.get_or_create_pairing_token().unwrap_or_default();
+            let pairing_token = match keychain.get_or_create_pairing_token() {
+                Ok(token) => token,
+                Err(err) => {
+                    eprintln!("Failed to initialize OS Keychain pairing token: {err}");
+                    String::new()
+                }
+            };
 
             let state = AppState::new(db_path.clone(), playbooks, pairing_token);
 

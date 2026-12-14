@@ -1,4 +1,5 @@
 use std::fmt;
+use std::time::Duration;
 
 use futures_util::TryStreamExt;
 use jiff::civil::Date;
@@ -9,11 +10,19 @@ use tokio::net::TcpStream;
 use crate::error::{IngestionError, Result, SubsSlayerError};
 use crate::playbooks::PlaybookRegistry;
 
-use super::email::{ExtractedEmailFinding, parse_eml_finding};
+use super::email::{ExtractedEmailFinding, MAX_EML_PAYLOAD_BYTES, parse_eml_finding};
 
 /// Default IMAP search keywords targeting subscription receipts, renewals, and free trials.
 pub const DEFAULT_IMAP_KEYWORDS: &[&str] =
     &["trial", "receipt", "invoice", "renewal", "subscription"];
+/// Default timeout for TCP/TLS connection establishment to the IMAP server.
+pub const DEFAULT_IMAP_CONNECT_TIMEOUT: Duration = Duration::from_secs(15);
+/// Default per-command timeout for IMAP protocol round-trips.
+pub const DEFAULT_IMAP_OP_TIMEOUT: Duration = Duration::from_secs(30);
+/// Hard cap on the number of matching IMAP messages fetched per scan.
+pub const MAX_IMAP_MESSAGES_CAP: usize = 500;
+/// Maximum payload size accepted per `BODY.PEEK[]` message (25 MiB).
+pub const MAX_IMAP_MESSAGE_BYTES: usize = MAX_EML_PAYLOAD_BYTES;
 
 /// Read-only IMAP scan configuration (secrets are never stored in this struct; pass the
 /// password from OS Keychain at scan time).
@@ -98,19 +107,38 @@ pub async fn scan_imap_tls(
         )));
     }
 
-    let tcp = TcpStream::connect((config.host.as_str(), config.port))
-        .await
-        .map_err(|err| SubsSlayerError::Ingestion(IngestionError::Imap(err.to_string())))?;
+    let mailbox = sanitize_imap_mailbox(&config.mailbox)?;
+
+    let tcp = tokio::time::timeout(
+        DEFAULT_IMAP_CONNECT_TIMEOUT,
+        TcpStream::connect((config.host.as_str(), config.port)),
+    )
+    .await
+    .map_err(|_| {
+        SubsSlayerError::Ingestion(IngestionError::Imap(
+            "IMAP TCP connection timed out".to_owned(),
+        ))
+    })?
+    .map_err(|err| SubsSlayerError::Ingestion(IngestionError::Imap(err.to_string())))?;
 
     let native_connector = native_tls::TlsConnector::new()
         .map_err(|err| SubsSlayerError::Ingestion(IngestionError::Imap(err.to_string())))?;
     let tls = tokio_native_tls::TlsConnector::from(native_connector);
-    let tls_stream = tls
-        .connect(config.host.as_str(), tcp)
-        .await
-        .map_err(|err| SubsSlayerError::Ingestion(IngestionError::Imap(err.to_string())))?;
+    let tls_stream = tokio::time::timeout(
+        DEFAULT_IMAP_CONNECT_TIMEOUT,
+        tls.connect(config.host.as_str(), tcp),
+    )
+    .await
+    .map_err(|_| {
+        SubsSlayerError::Ingestion(IngestionError::Imap(
+            "IMAP TLS handshake timed out".to_owned(),
+        ))
+    })?
+    .map_err(|err| SubsSlayerError::Ingestion(IngestionError::Imap(err.to_string())))?;
 
-    scan_imap_stream(tls_stream, config, password, registry).await
+    let mut clean_config = config.clone();
+    clean_config.mailbox = mailbox;
+    scan_imap_stream(tls_stream, &clean_config, password, registry).await
 }
 
 /// Executes the strictly read-only IMAP scan (`EXAMINE` + `UID SEARCH` + `BODY.PEEK[]`)
@@ -124,10 +152,30 @@ pub async fn scan_imap_stream<T>(
 where
     T: AsyncRead + AsyncWrite + Unpin + fmt::Debug + Send,
 {
+    scan_imap_stream_with_timeout(stream, config, password, registry, DEFAULT_IMAP_OP_TIMEOUT).await
+}
+
+/// Executes [`scan_imap_stream`] with a caller-supplied per-operation timeout (useful for tests).
+pub async fn scan_imap_stream_with_timeout<T>(
+    stream: T,
+    config: &ImapScanConfig,
+    password: &str,
+    registry: &PlaybookRegistry,
+    op_timeout: Duration,
+) -> Result<Vec<ExtractedEmailFinding>>
+where
+    T: AsyncRead + AsyncWrite + Unpin + fmt::Debug + Send,
+{
+    let mailbox = sanitize_imap_mailbox(&config.mailbox)?;
+
     let mut client = async_imap::Client::new(stream);
-    client
-        .read_response()
+    tokio::time::timeout(op_timeout, client.read_response())
         .await
+        .map_err(|_| {
+            SubsSlayerError::Ingestion(IngestionError::Imap(
+                "IMAP server greeting timed out".to_owned(),
+            ))
+        })?
         .map_err(|err| SubsSlayerError::Ingestion(IngestionError::Imap(err.to_string())))?
         .ok_or_else(|| {
             SubsSlayerError::Ingestion(IngestionError::Imap(
@@ -135,28 +183,41 @@ where
             ))
         })?;
 
-    let mut session = client
-        .login(&config.username, password)
+    let mut session = tokio::time::timeout(op_timeout, client.login(&config.username, password))
         .await
+        .map_err(|_| {
+            SubsSlayerError::Ingestion(IngestionError::Imap("IMAP login timed out".to_owned()))
+        })?
         .map_err(|(err, _)| SubsSlayerError::Ingestion(IngestionError::Imap(err.to_string())))?;
 
     // CRITICAL: Use EXAMINE (RFC 3501 read-only mailbox selection), never SELECT.
-    session
-        .examine(&config.mailbox)
+    tokio::time::timeout(op_timeout, session.examine(&mailbox))
         .await
+        .map_err(|_| {
+            SubsSlayerError::Ingestion(IngestionError::Imap("IMAP EXAMINE timed out".to_owned()))
+        })?
         .map_err(|err| SubsSlayerError::Ingestion(IngestionError::Imap(err.to_string())))?;
 
     let search_query = build_imap_search_query(&config.keywords, config.since)?;
-    let uid_set = session
-        .uid_search(&search_query)
+    let uid_set = tokio::time::timeout(op_timeout, session.uid_search(&search_query))
         .await
+        .map_err(|_| {
+            SubsSlayerError::Ingestion(IngestionError::Imap(
+                "IMAP UID SEARCH timed out".to_owned(),
+            ))
+        })?
         .map_err(|err| SubsSlayerError::Ingestion(IngestionError::Imap(err.to_string())))?;
 
     let mut uids: Vec<u32> = uid_set.into_iter().collect();
-    // Scan newest UIDs first, bounded by max_messages.
+    // Scan newest UIDs first, bounded by max_messages and hard cap.
     uids.sort_unstable_by(|a, b| b.cmp(a));
-    if config.max_messages > 0 && uids.len() > config.max_messages {
-        uids.truncate(config.max_messages);
+    let effective_limit = if config.max_messages == 0 {
+        MAX_IMAP_MESSAGES_CAP
+    } else {
+        config.max_messages.min(MAX_IMAP_MESSAGES_CAP)
+    };
+    if uids.len() > effective_limit {
+        uids.truncate(effective_limit);
     }
 
     let mut findings = Vec::new();
@@ -168,26 +229,60 @@ where
             .join(",");
 
         // CRITICAL: Fetch using BODY.PEEK[] so \Seen flags remain completely untouched.
-        let mut fetch_stream = session
-            .uid_fetch(&uid_csv, "BODY.PEEK[]")
-            .await
-            .map_err(|err| SubsSlayerError::Ingestion(IngestionError::Imap(err.to_string())))?;
+        let mut fetch_stream = tokio::time::timeout(
+            op_timeout,
+            session.uid_fetch(&uid_csv, "BODY.PEEK[]"),
+        )
+        .await
+        .map_err(|_| {
+            SubsSlayerError::Ingestion(IngestionError::Imap(
+                "IMAP UID FETCH timed out".to_owned(),
+            ))
+        })?
+        .map_err(|err| SubsSlayerError::Ingestion(IngestionError::Imap(err.to_string())))?;
 
-        while let Some(fetch) = fetch_stream
-            .try_next()
+        while let Some(fetch) = tokio::time::timeout(op_timeout, fetch_stream.try_next())
             .await
+            .map_err(|_| {
+                SubsSlayerError::Ingestion(IngestionError::Imap(
+                    "IMAP message stream read timed out".to_owned(),
+                ))
+            })?
             .map_err(|err| SubsSlayerError::Ingestion(IngestionError::Imap(err.to_string())))?
         {
-            if let Some(body) = fetch.body()
-                && let Some(finding) = parse_eml_finding(body, registry)?
-            {
-                findings.push(finding);
+            if let Some(body) = fetch.body() {
+                if body.len() > MAX_IMAP_MESSAGE_BYTES {
+                    eprintln!(
+                        "Skipping oversized IMAP message ({} bytes > {} byte cap)",
+                        body.len(),
+                        MAX_IMAP_MESSAGE_BYTES
+                    );
+                    continue;
+                }
+                if let Some(finding) = parse_eml_finding(body, registry)? {
+                    findings.push(finding);
+                }
             }
         }
     }
 
-    let _ = session.logout().await;
+    let _ = tokio::time::timeout(op_timeout, session.logout()).await;
     Ok(findings)
+}
+
+fn sanitize_imap_mailbox(raw: &str) -> Result<String> {
+    if raw.chars().any(char::is_control) {
+        return Err(SubsSlayerError::Ingestion(IngestionError::InvalidConfig(
+            "IMAP mailbox name cannot contain control characters".to_owned(),
+        )));
+    }
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        return Err(SubsSlayerError::Ingestion(IngestionError::InvalidConfig(
+            "IMAP mailbox name cannot be empty".to_owned(),
+        )));
+    }
+    Ok(trimmed.to_owned())
 }
 
 fn sanitize_imap_quoted(raw: &str) -> String {
@@ -341,5 +436,31 @@ mod tests {
         assert_eq!(findings[0].matched_vendor_id.as_deref(), Some("spotify"));
         assert_eq!(findings[0].kind, EmailFindingKind::Receipt);
         assert_eq!(findings[0].amount.as_ref().map(|m| m.amount_minor), Some(1199));
+    }
+
+    #[tokio::test]
+    async fn imap_scanner_rejects_control_chars_in_mailbox_and_enforces_timeout() {
+        let registry = PlaybookRegistry::default();
+        let mut bad_config = ImapScanConfig::new("imap.example.com", 993, "user@example.com");
+        bad_config.mailbox = "INBOX\r\nLOGOUT".to_owned();
+        let (client_stream, _server_stream) = tokio::io::duplex(1024);
+        let err = scan_imap_stream(client_stream, &bad_config, "pw", &registry)
+            .await
+            .unwrap_err();
+        assert!(err.to_string().contains("control characters"));
+
+        // Hanging server triggers explicit timeout instead of blocking forever.
+        let config = ImapScanConfig::new("imap.example.com", 993, "user@example.com");
+        let (hanging_client, _hanging_server) = tokio::io::duplex(1024);
+        let timeout_err = scan_imap_stream_with_timeout(
+            hanging_client,
+            &config,
+            "pw",
+            &registry,
+            Duration::from_millis(30),
+        )
+        .await
+        .unwrap_err();
+        assert!(timeout_err.to_string().contains("timed out"));
     }
 }

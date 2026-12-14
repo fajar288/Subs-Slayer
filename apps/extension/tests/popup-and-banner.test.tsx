@@ -323,4 +323,35 @@ describe("Popup UI and Shadow DOM Dark-Pattern Banner", () => {
     banner.update(makeAdobeDetection());
     expect(document.querySelector(`[${BANNER_HOST_ATTR}]`)).toBeNull();
   });
+
+  it("omits unsafe javascript: direct_url links in TrackTrialForm", async () => {
+    const unsafeDetection = makeAdobeDetection();
+    unsafeDetection.vendor = {
+      ...ADOBE_VENDOR,
+      cancellation: {
+        ...ADOBE_VENDOR.cancellation,
+        direct_url: "javascript:alert(1)",
+      },
+    };
+    const api: PopupBridgeApi = {
+      getStatusSnapshot: async () => makeStatus(),
+      getActiveDetection: async () => unsafeDetection,
+      savePairing: async () => makeStatus(),
+      clearPairing: async () => makeStatus(),
+      trackTrial: async (payload) => ({
+        outcome: "synced",
+        subscription: makeSubscription(payload),
+      }),
+      flushQueue: async () => ({
+        summary: { sentCount: 0, remainingCount: 0, stoppedReason: "empty" },
+        status: makeStatus(),
+      }),
+      removeQueuedTrial: async () => ({ removed: true, status: makeStatus() }),
+      syncVendors: async () => makeStatus(),
+    };
+
+    render(<App api={api} />);
+    await screen.findByText("Track Free Trial");
+    expect(screen.queryByRole("link", { name: /Open vendor cancellation page/i })).toBeNull();
+  });
 });

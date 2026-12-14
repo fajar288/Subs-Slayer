@@ -134,6 +134,8 @@ export interface TranslationDictionary {
   copyTokenBtn: string;
   rotateTokenBtn: string;
   exportBackupBtn: string;
+  exportBackupPlaintextWarning: string;
+  confirmPlaintextExportBtn: string;
 }
 
 export const TRANSLATIONS: Record<AppLocale, TranslationDictionary> = {
@@ -276,6 +278,9 @@ export const TRANSLATIONS: Record<AppLocale, TranslationDictionary> = {
     copyTokenBtn: "Copy Pairing Token",
     rotateTokenBtn: "Rotate Token",
     exportBackupBtn: "Export JSON Snapshot",
+    exportBackupPlaintextWarning:
+      "Security notice: The JSON snapshot is exported in plaintext (unencrypted) and includes your subscription list, sources, and alert rules. Store it securely or delete it after use.",
+    confirmPlaintextExportBtn: "Confirm Plaintext Export",
   },
   id: {
     appTagline: "Penjaga Langganan Lokal",
@@ -416,5 +421,8 @@ export const TRANSLATIONS: Record<AppLocale, TranslationDictionary> = {
     copyTokenBtn: "Salin Token Pairing",
     rotateTokenBtn: "Putar Token Baru",
     exportBackupBtn: "Ekspor Snapshot JSON",
+    exportBackupPlaintextWarning:
+      "Peringatan keamanan: Snapshot JSON diekspor dalam bentuk plaintext (tidak terenkripsi) dan memuat daftar langganan, sumber data, serta aturan pengingat. Simpan di lokasi aman atau hapus setelah digunakan.",
+    confirmPlaintextExportBtn: "Konfirmasi Ekspor Plaintext",
   },
 };

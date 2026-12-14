@@ -56,6 +56,7 @@ export function SettingsView({
 
   const [showToken, setShowToken] = useState(false);
   const [copiedToken, setCopiedToken] = useState(false);
+  const [confirmPlaintextBackup, setConfirmPlaintextBackup] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -212,12 +213,13 @@ export function SettingsView({
         );
         if (!path) return;
         await subsslayerIpc.exportVaultBackupJson(path);
-        setMessage(`Exported local JSON backup to ${path}`);
+        setMessage(`Exported unencrypted JSON backup to ${path}`);
       } else {
         const json = await subsslayerIpc.exportVaultBackupJson(null);
         triggerBrowserDownload("subsslayer-backup.json", json, "application/json;charset=utf-8");
-        setMessage("Downloaded subsslayer-backup.json");
+        setMessage("Downloaded unencrypted subsslayer-backup.json");
       }
+      setConfirmPlaintextBackup(false);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : String(err));
     }
@@ -525,16 +527,35 @@ export function SettingsView({
         <p className="mt-1 font-mono text-xs text-[var(--muted-foreground)] break-all">
           Vault path: {status.db_path}
         </p>
-        <div className="mt-4 flex flex-wrap gap-2">
-          <Button variant="outline" onClick={handleExportBackup}>
-            <Download className="h-4 w-4" aria-hidden="true" />
-            <span>{t.exportBackupBtn}</span>
-          </Button>
-          <Button variant="danger" onClick={handleLockVault}>
-            <Lock className="h-4 w-4" aria-hidden="true" />
-            <span>{t.lockVault}</span>
-          </Button>
-        </div>
+        <p className="mt-3 rounded-md border border-[var(--warning-border)] bg-[var(--warning-bg)] px-3.5 py-2.5 text-xs leading-relaxed text-[var(--warning-text)]">
+          {t.exportBackupPlaintextWarning}
+        </p>
+        {confirmPlaintextBackup ? (
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <Button variant="outline" onClick={handleExportBackup}>
+              <Download className="h-4 w-4" aria-hidden="true" />
+              <span>{t.confirmPlaintextExportBtn}</span>
+            </Button>
+            <Button variant="outline" onClick={() => setConfirmPlaintextBackup(false)}>
+              <span>{t.cancelBtn}</span>
+            </Button>
+            <Button variant="danger" onClick={handleLockVault}>
+              <Lock className="h-4 w-4" aria-hidden="true" />
+              <span>{t.lockVault}</span>
+            </Button>
+          </div>
+        ) : (
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Button variant="outline" onClick={() => setConfirmPlaintextBackup(true)}>
+              <Download className="h-4 w-4" aria-hidden="true" />
+              <span>{t.exportBackupBtn}</span>
+            </Button>
+            <Button variant="danger" onClick={handleLockVault}>
+              <Lock className="h-4 w-4" aria-hidden="true" />
+              <span>{t.lockVault}</span>
+            </Button>
+          </div>
+        )}
       </section>
     </div>
   );

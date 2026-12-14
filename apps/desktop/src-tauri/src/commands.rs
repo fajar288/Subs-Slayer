@@ -1,6 +1,6 @@
 use std::collections::{BTreeMap, HashMap};
 use std::fs;
-use std::path::Path;
+use std::path::{Component, Path, PathBuf};
 use std::sync::Arc;
 
 use jiff::Timestamp;
@@ -149,13 +149,18 @@ pub fn set_base_currency(
     build_vault_status(&state)
 }
 
+const MAX_STATEMENT_FILE_BYTES: usize = 50 * 1024 * 1024;
+const MAX_EMAIL_FILE_BYTES: usize = 100 * 1024 * 1024;
+const MAX_EXPORT_BYTES: usize = 25 * 1024 * 1024;
+const MAX_BINARY_BASE64_LEN: usize = 35 * 1024 * 1024;
+
 #[tauri::command]
 pub fn inspect_csv_file_headers(
     path: String,
     delimiter: Option<u8>,
     skip_rows: Option<usize>,
 ) -> AppResult<Vec<String>> {
-    let bytes = fs::read(&path)?;
+    let bytes = read_validated_file(&path, &["csv"], MAX_STATEMENT_FILE_BYTES)?;
     Ok(inspect_csv_headers(
         &bytes,
         delimiter.unwrap_or(b','),
@@ -169,6 +174,7 @@ pub fn inspect_csv_bytes(
     delimiter: Option<u8>,
     skip_rows: Option<usize>,
 ) -> AppResult<Vec<String>> {
+    ensure_payload_size(bytes.len(), MAX_STATEMENT_FILE_BYTES, "CSV payload")?;
     Ok(inspect_csv_headers(
         &bytes,
         delimiter.unwrap_or(b','),
@@ -184,7 +190,7 @@ pub fn import_csv_transactions(
     profile: CsvBankProfile,
     dry_run: bool,
 ) -> AppResult<StatementImportResult> {
-    let bytes = fs::read(&path)?;
+    let bytes = read_validated_file(&path, &["csv"], MAX_STATEMENT_FILE_BYTES)?;
     import_csv_bytes_core(&state, &source_label, &bytes, profile, dry_run)
 }
 
@@ -196,6 +202,7 @@ pub fn import_csv_bytes(
     profile: CsvBankProfile,
     dry_run: bool,
 ) -> AppResult<StatementImportResult> {
+    ensure_payload_size(bytes.len(), MAX_STATEMENT_FILE_BYTES, "CSV payload")?;
     import_csv_bytes_core(&state, &source_label, &bytes, profile, dry_run)
 }
 
@@ -207,7 +214,7 @@ pub fn import_ofx_transactions(
     default_currency: String,
     dry_run: bool,
 ) -> AppResult<StatementImportResult> {
-    let bytes = fs::read(&path)?;
+    let bytes = read_validated_file(&path, &["ofx", "qfx"], MAX_STATEMENT_FILE_BYTES)?;
     import_ofx_bytes_core(&state, &source_label, &bytes, &default_currency, dry_run)
 }
 
@@ -219,6 +226,7 @@ pub fn import_ofx_bytes(
     default_currency: String,
     dry_run: bool,
 ) -> AppResult<StatementImportResult> {
+    ensure_payload_size(bytes.len(), MAX_STATEMENT_FILE_BYTES, "OFX/QFX payload")?;
     import_ofx_bytes_core(&state, &source_label, &bytes, &default_currency, dry_run)
 }
 
@@ -227,7 +235,7 @@ pub fn scan_local_email_file(
     state: State<'_, Arc<AppState>>,
     path: String,
 ) -> AppResult<Vec<ExtractedEmailFinding>> {
-    let bytes = fs::read(&path)?;
+    let bytes = read_validated_file(&path, &["eml", "mbox"], MAX_EMAIL_FILE_BYTES)?;
     let registry = state
         .playbooks
         .read()
@@ -241,6 +249,7 @@ pub fn scan_local_email_bytes(
     file_name: String,
     bytes: Vec<u8>,
 ) -> AppResult<Vec<ExtractedEmailFinding>> {
+    ensure_payload_size(bytes.len(), MAX_EMAIL_FILE_BYTES, "email payload")?;
     let registry = state
         .playbooks
         .read()
@@ -410,7 +419,8 @@ pub fn sync_playbooks_from_dir(
     state: State<'_, Arc<AppState>>,
     dir_path: String,
 ) -> AppResult<usize> {
-    let loaded = PlaybookRegistry::load_from_dir(Path::new(&dir_path))?;
+    let canonical_dir = validate_directory_path(&dir_path)?;
+    let loaded = PlaybookRegistry::load_from_dir(&canonical_dir)?;
     let count = loaded.len();
     {
         let mut guard = state
@@ -478,7 +488,7 @@ pub fn export_ics_calendar(
     })?;
 
     if let Some(path) = output_path.as_deref().map(str::trim).filter(|p| !p.is_empty()) {
-        fs::write(path, ics.as_bytes())?;
+        write_validated_file(path, &["ics"], ics.as_bytes(), MAX_EXPORT_BYTES)?;
     }
     Ok(ics)
 }
@@ -522,6 +532,7 @@ pub async fn update_currency_rates_online(
     let url = format!("https://api.frankfurter.app/latest?from={base_currency}");
     let client = reqwest::Client::builder()
         .timeout(std::time::Duration::from_secs(10))
+        .redirect(reqwest::redirect::Policy::none())
         .build()?;
     let body = client.get(&url).send().await?.error_for_status()?.text().await?;
     let fetched = parse_frankfurter_rates_json(&body, &base_currency)?;
@@ -569,23 +580,148 @@ pub fn export_vault_backup_json(
 ) -> AppResult<String> {
     let json = state.with_db(|db| export_vault_backup_json_core(db))?;
     if let Some(path) = output_path.as_deref().map(str::trim).filter(|p| !p.is_empty()) {
-        fs::write(path, json.as_bytes())?;
+        write_validated_file(path, &["json"], json.as_bytes(), MAX_EXPORT_BYTES)?;
     }
     Ok(json)
 }
 
 #[tauri::command]
 pub fn write_binary_file(path: String, base64_data: String) -> AppResult<()> {
-    let trimmed = path.trim();
-    if trimmed.is_empty() {
-        return Err(AppError::BadRequest("output path cannot be empty".to_owned()));
+    if base64_data.len() > MAX_BINARY_BASE64_LEN {
+        return Err(AppError::BadRequest(format!(
+            "binary export payload exceeds maximum allowed size of {} bytes",
+            MAX_EXPORT_BYTES
+        )));
     }
     let bytes = decode_standard_base64(&base64_data)?;
-    fs::write(trimmed, bytes)?;
+    write_validated_file(&path, &["png"], &bytes, MAX_EXPORT_BYTES)?;
     Ok(())
 }
 
 // --- Pure testable core helpers ---
+
+fn validate_raw_path_basics(raw_path: &str) -> AppResult<&str> {
+    let trimmed = raw_path.trim();
+    if trimmed.is_empty() {
+        return Err(AppError::BadRequest("file path cannot be empty".to_owned()));
+    }
+    if trimmed.contains('\0') {
+        return Err(AppError::BadRequest(
+            "file path contains invalid NUL byte".to_owned(),
+        ));
+    }
+    if Path::new(trimmed)
+        .components()
+        .any(|c| matches!(c, Component::ParentDir))
+    {
+        return Err(AppError::BadRequest(
+            "parent directory traversal ('..') is not allowed in file paths".to_owned(),
+        ));
+    }
+    Ok(trimmed)
+}
+
+fn ensure_allowed_extension(path: &Path, allowed_extensions: &[&str]) -> AppResult<()> {
+    let ext = path
+        .extension()
+        .and_then(|e| e.to_str())
+        .map(str::to_ascii_lowercase)
+        .unwrap_or_default();
+    if allowed_extensions.iter().any(|allowed| *allowed == ext) {
+        Ok(())
+    } else {
+        Err(AppError::BadRequest(format!(
+            "unsupported file extension '.{ext}'; allowed: {}",
+            allowed_extensions.join(", ")
+        )))
+    }
+}
+
+fn ensure_payload_size(len: usize, max_bytes: usize, label: &str) -> AppResult<()> {
+    if len > max_bytes {
+        return Err(AppError::BadRequest(format!(
+            "{label} ({len} bytes) exceeds maximum allowed limit ({max_bytes} bytes)"
+        )));
+    }
+    Ok(())
+}
+
+pub fn read_validated_file(
+    raw_path: &str,
+    allowed_extensions: &[&str],
+    max_bytes: usize,
+) -> AppResult<Vec<u8>> {
+    let trimmed = validate_raw_path_basics(raw_path)?;
+    ensure_allowed_extension(Path::new(trimmed), allowed_extensions)?;
+
+    let canonical = fs::canonicalize(trimmed)?;
+    ensure_allowed_extension(&canonical, allowed_extensions)?;
+
+    let meta = fs::metadata(&canonical)?;
+    if !meta.is_file() {
+        return Err(AppError::BadRequest(
+            "selected path is not a regular file".to_owned(),
+        ));
+    }
+    if meta.len() > max_bytes as u64 {
+        return Err(AppError::BadRequest(format!(
+            "file size ({} bytes) exceeds maximum allowed limit ({max_bytes} bytes)",
+            meta.len()
+        )));
+    }
+    Ok(fs::read(&canonical)?)
+}
+
+pub fn write_validated_file(
+    raw_path: &str,
+    allowed_extensions: &[&str],
+    bytes: &[u8],
+    max_bytes: usize,
+) -> AppResult<PathBuf> {
+    let trimmed = validate_raw_path_basics(raw_path)?;
+    ensure_payload_size(bytes.len(), max_bytes, "export payload")?;
+
+    let path = Path::new(trimmed);
+    ensure_allowed_extension(path, allowed_extensions)?;
+
+    let file_name = path
+        .file_name()
+        .filter(|name| !name.is_empty())
+        .ok_or_else(|| AppError::BadRequest("output path must include a file name".to_owned()))?;
+    let parent = path
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or_else(|| Path::new("."));
+    let canonical_parent = fs::canonicalize(parent)?;
+    if !canonical_parent.is_dir() {
+        return Err(AppError::BadRequest(
+            "output parent path is not a directory".to_owned(),
+        ));
+    }
+
+    let target = canonical_parent.join(file_name);
+    if let Ok(meta) = fs::symlink_metadata(&target)
+        && (meta.file_type().is_symlink() || !meta.file_type().is_file())
+    {
+        return Err(AppError::BadRequest(
+            "refusing to overwrite symlink or non-regular file".to_owned(),
+        ));
+    }
+
+    fs::write(&target, bytes)?;
+    Ok(target)
+}
+
+pub fn validate_directory_path(raw_path: &str) -> AppResult<PathBuf> {
+    let trimmed = validate_raw_path_basics(raw_path)?;
+    let canonical = fs::canonicalize(trimmed)?;
+    if !canonical.is_dir() {
+        return Err(AppError::BadRequest(
+            "playbook sync path must be an existing directory".to_owned(),
+        ));
+    }
+    Ok(canonical)
+}
 
 fn import_csv_bytes_core(
     state: &AppState,

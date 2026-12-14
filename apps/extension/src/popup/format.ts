@@ -35,6 +35,16 @@ export const VENDOR_CATEGORIES: readonly VendorCategory[] = [
 const ZERO_DECIMAL_CURRENCIES = new Set(["JPY", "KRW", "VND", "CLP", "ISK", "IDR"]);
 const THREE_DECIMAL_CURRENCIES = new Set(["BHD", "IQD", "JOD", "KWD", "LYD", "OMR", "TND"]);
 
+export function isSafeHttpUrl(rawUrl: string | null | undefined): rawUrl is string {
+  if (!rawUrl) return false;
+  try {
+    const parsed = new URL(rawUrl.trim());
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
 export function currencyDecimalPlaces(currency: string): number {
   const code = currency.trim().toUpperCase();
   if (ZERO_DECIMAL_CURRENCIES.has(code)) return 0;

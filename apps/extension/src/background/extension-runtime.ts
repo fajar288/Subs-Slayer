@@ -137,7 +137,7 @@ export class ExtensionRuntime {
         await this.queue.flush(client);
       }
       if (this.enableWebSocket) {
-        this.wsSubscriber.connect(client.wsUrl);
+        this.wsSubscriber.connect(client.wsUrl, client.wsToken);
       }
     } catch (err) {
       if (err instanceof BridgeAuthError) {
@@ -231,7 +231,7 @@ export class ExtensionRuntime {
       });
 
       if (this.enableWebSocket) {
-        this.wsSubscriber.connect(client.wsUrl);
+        this.wsSubscriber.connect(client.wsUrl, client.wsToken);
       }
 
       if (health.vault_unlocked) {

@@ -237,4 +237,56 @@ describe("SubsSlayer Desktop UI Phase 3.2", () => {
       await screen.findByRole("heading", { name: "Pengaturan & Pairing Ekstensi" }),
     ).toBeInTheDocument();
   });
+
+  it("blocks unsafe javascript: direct_url in SlayPlaybookDrawer and requires plaintext export confirmation", async () => {
+    mockUnlockedVault([
+      {
+        id: "sub-unsafe",
+        vendor_id: "adobe-creative-cloud",
+        display_name: "Adobe Creative Cloud",
+        category: "productivity",
+        price: { amount_minor: 5999, currency: "USD" },
+        billing_cycle: { type: "monthly" },
+        next_billing_date: "2026-12-20",
+        is_trial: false,
+        trial_ends_at: null,
+        status: "active",
+        slayed_at: null,
+        notes: null,
+        created_at: "2026-12-01T00:00:00Z",
+        updated_at: "2026-12-01T00:00:00Z",
+      },
+    ]);
+    vi.spyOn(subsslayerIpc, "listPlaybooks").mockResolvedValue([
+      {
+        ...samplePlaybook,
+        cancellation: {
+          ...samplePlaybook.cancellation,
+          direct_url: "javascript:alert(1)",
+        },
+      },
+    ]);
+    const exportSpy = vi
+      .spyOn(subsslayerIpc, "exportVaultBackupJson")
+      .mockResolvedValue('{"ok":true}');
+
+    const user = userEvent.setup();
+    render(<App />);
+
+    await screen.findByRole("button", { name: "Slay Guide" });
+    await user.click(screen.getByRole("button", { name: "Slay Guide" }));
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Open Cancellation Page/i })).toBeNull();
+    await user.keyboard("{Escape}");
+
+    await user.click(screen.getAllByRole("button", { name: "Settings" })[0]);
+    expect(
+      await screen.findByText(/JSON snapshot is exported in plaintext/i),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Export JSON Snapshot" }));
+    expect(exportSpy).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole("button", { name: "Confirm Plaintext Export" }));
+    expect(exportSpy).toHaveBeenCalledTimes(1);
+  });
 });

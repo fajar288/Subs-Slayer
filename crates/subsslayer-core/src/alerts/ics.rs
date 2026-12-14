@@ -115,8 +115,8 @@ fn append_event(
     lines.push(format!("DTEND;VALUE=DATE:{}", format_ics_date(next_day)));
     lines.push(format!("SUMMARY:{}", escape_ics_text(summary)));
     lines.push(format!("DESCRIPTION:{}", escape_ics_text(&description)));
-    if let Some(url) = cancel_url {
-        lines.push(format!("URL:{}", url.trim()));
+    if let Some(safe_url) = cancel_url.and_then(sanitize_ics_http_url) {
+        lines.push(format!("URL:{safe_url}"));
     }
     lines.push("STATUS:CONFIRMED".to_owned());
     lines.push("TRANSP:TRANSPARENT".to_owned());
@@ -153,7 +153,12 @@ fn build_description(
     ];
 
     if let Some(pb) = playbook {
-        if let Some(url) = &pb.cancellation.direct_url {
+        if let Some(url) = pb
+            .cancellation
+            .direct_url
+            .as_deref()
+            .and_then(sanitize_ics_http_url)
+        {
             parts.push(format!("Cancel URL: {url}"));
         }
         if !pb.cancellation.dark_patterns.is_empty() {
@@ -220,6 +225,19 @@ fn format_utc_timestamp(ts: Timestamp) -> Result<String> {
         zdt.minute(),
         zdt.second()
     ))
+}
+
+fn sanitize_ics_http_url(raw: &str) -> Option<String> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() || trimmed.chars().any(char::is_control) {
+        return None;
+    }
+    let lower = trimmed.to_ascii_lowercase();
+    if lower.starts_with("http://") || lower.starts_with("https://") {
+        Some(trimmed.to_owned())
+    } else {
+        None
+    }
 }
 
 fn escape_ics_text(input: &str) -> String {
@@ -335,5 +353,22 @@ mod tests {
                 raw_line.len()
             );
         }
+    }
+
+    #[test]
+    fn sanitize_ics_http_url_rejects_control_chars_and_unsafe_schemes() {
+        assert_eq!(
+            sanitize_ics_http_url("  https://account.adobe.com/plans  ").as_deref(),
+            Some("https://account.adobe.com/plans")
+        );
+        assert_eq!(
+            sanitize_ics_http_url("http://localhost:8080/cancel").as_deref(),
+            Some("http://localhost:8080/cancel")
+        );
+        assert!(sanitize_ics_http_url("https://evil.test\r\nATTACH:http://x").is_none());
+        assert!(sanitize_ics_http_url("https://evil.test\nMETHOD:CANCEL").is_none());
+        assert!(sanitize_ics_http_url("javascript:alert(1)").is_none());
+        assert!(sanitize_ics_http_url("data:text/html,<script>").is_none());
+        assert!(sanitize_ics_http_url("   ").is_none());
     }
 }

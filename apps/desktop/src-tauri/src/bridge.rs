@@ -1,9 +1,12 @@
+use std::collections::VecDeque;
 use std::net::SocketAddr;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 
-use axum::extract::ws::{Message, WebSocket, WebSocketUpgrade};
-use axum::extract::{Query, State};
-use axum::http::{HeaderMap, Method, StatusCode};
+use axum::extract::ws::{CloseFrame, Message, WebSocket, WebSocketUpgrade};
+use axum::extract::{DefaultBodyLimit, State};
+use axum::http::header::{AUTHORIZATION, CONTENT_TYPE};
+use axum::http::{HeaderMap, HeaderName, Method, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use axum::{Json, Router};
@@ -13,16 +16,60 @@ use subsslayer_core::domain::subscription::NewSubscription;
 use subsslayer_core::domain::{BillingCycle, Currency, Money, Subscription, VendorPlaybook};
 use tauri::{AppHandle, Emitter};
 use tokio::net::TcpListener;
-use tower_http::cors::{Any, CorsLayer};
+use tower_http::cors::{AllowOrigin, CorsLayer};
 
 use crate::error::{AppError, AppResult};
 use crate::state::{AppState, BridgeEvent, BridgeStatus, DEFAULT_BRIDGE_PORT};
+
+const MAX_BRIDGE_BODY_BYTES: usize = 64 * 1024;
+const RATE_LIMIT_WINDOW: Duration = Duration::from_secs(10);
+const RATE_LIMIT_MAX_REQUESTS: usize = 60;
+const WS_AUTH_TIMEOUT: Duration = Duration::from_secs(5);
+const MAX_DISPLAY_NAME_LEN: usize = 120;
+const MAX_VENDOR_ID_LEN: usize = 80;
+const MAX_CATEGORY_LEN: usize = 64;
+const MAX_CHECKOUT_URL_LEN: usize = 2048;
+const MAX_NOTES_LEN: usize = 2000;
 
 /// Context shared across Axum HTTP & WebSocket handlers.
 #[derive(Clone)]
 pub struct BridgeContext {
     pub app_state: Arc<AppState>,
     pub tauri_handle: Option<AppHandle>,
+    rate_limiter: Arc<Mutex<VecDeque<Instant>>>,
+}
+
+impl BridgeContext {
+    pub fn new(app_state: Arc<AppState>, tauri_handle: Option<AppHandle>) -> Self {
+        Self {
+            app_state,
+            tauri_handle,
+            rate_limiter: Arc::new(Mutex::new(VecDeque::new())),
+        }
+    }
+
+    fn check_rate_limit(&self) -> Result<(), Response> {
+        let now = Instant::now();
+        let mut guard = self.rate_limiter.lock().map_err(|_| {
+            (StatusCode::INTERNAL_SERVER_ERROR, "rate limiter lock poisoned").into_response()
+        })?;
+        while let Some(&oldest) = guard.front() {
+            if now.duration_since(oldest) > RATE_LIMIT_WINDOW {
+                guard.pop_front();
+            } else {
+                break;
+            }
+        }
+        if guard.len() >= RATE_LIMIT_MAX_REQUESTS {
+            return Err((
+                StatusCode::TOO_MANY_REQUESTS,
+                "bridge rate limit exceeded; retry shortly",
+            )
+                .into_response());
+        }
+        guard.push_back(now);
+        Ok(())
+    }
 }
 
 /// Request payload sent by the Browser Extension (`apps/extension`) when the user
@@ -54,22 +101,31 @@ struct TrackTrialResponse {
 }
 
 #[derive(Debug, Deserialize)]
-struct WsQuery {
-    token: Option<String>,
+struct WsAuthFrame {
+    #[serde(rename = "type")]
+    kind: String,
+    token: String,
 }
 
 /// Builds the Axum [`Router`] for the `127.0.0.1` Local Pairing Bridge.
 pub fn build_bridge_router(ctx: BridgeContext) -> Router {
     let cors = CorsLayer::new()
-        .allow_origin(Any)
+        .allow_origin(AllowOrigin::predicate(|origin, _| {
+            is_allowed_extension_origin(origin.to_str().ok())
+        }))
         .allow_methods([Method::GET, Method::POST, Method::OPTIONS])
-        .allow_headers(Any);
+        .allow_headers([
+            AUTHORIZATION,
+            CONTENT_TYPE,
+            HeaderName::from_static("x-subsslayer-token"),
+        ]);
 
     Router::new()
         .route("/health", get(health_handler))
         .route("/v1/playbooks", get(list_playbooks_handler))
         .route("/v1/trials/track", post(track_trial_handler))
         .route("/v1/ws", get(ws_handler))
+        .layer(DefaultBodyLimit::max(MAX_BRIDGE_BODY_BYTES))
         .layer(cors)
         .with_state(ctx)
 }
@@ -99,10 +155,7 @@ pub async fn start_pairing_bridge(
         port: bound_addr.port(),
     });
 
-    let ctx = BridgeContext {
-        app_state: Arc::clone(&app_state),
-        tauri_handle,
-    };
+    let ctx = BridgeContext::new(Arc::clone(&app_state), tauri_handle);
     let router = build_bridge_router(ctx);
 
     tokio::spawn(async move {
@@ -127,7 +180,8 @@ async fn list_playbooks_handler(
     State(ctx): State<BridgeContext>,
     headers: HeaderMap,
 ) -> Result<Json<Vec<VendorPlaybook>>, Response> {
-    authorize_request(&ctx.app_state, &headers, None)?;
+    ctx.check_rate_limit()?;
+    authorize_request(&ctx.app_state, &headers)?;
     let guard = ctx
         .app_state
         .playbooks
@@ -141,19 +195,26 @@ async fn track_trial_handler(
     headers: HeaderMap,
     Json(req): Json<TrackTrialRequest>,
 ) -> Result<(StatusCode, Json<TrackTrialResponse>), Response> {
-    authorize_request(&ctx.app_state, &headers, None)?;
+    ctx.check_rate_limit()?;
+    authorize_request(&ctx.app_state, &headers)?;
+    let validated = validate_track_trial_request(req)
+        .map_err(|msg| (StatusCode::BAD_REQUEST, msg).into_response())?;
 
     let now = Timestamp::now();
-    let currency_code = req.currency.as_deref().unwrap_or("USD");
+    let currency_code = validated.currency.as_deref().unwrap_or("USD");
     let currency = Currency::new(currency_code)
         .map_err(|err| (StatusCode::BAD_REQUEST, err.to_string()).into_response())?;
 
-    let category = resolve_category(&ctx.app_state, req.vendor_id.as_deref(), req.category.as_deref());
+    let category = resolve_category(
+        &ctx.app_state,
+        validated.vendor_id.as_deref(),
+        validated.category.as_deref(),
+    );
     let mut notes_parts = Vec::new();
-    if let Some(url) = req.checkout_url.as_deref().map(str::trim).filter(|u| !u.is_empty()) {
+    if let Some(url) = validated.checkout_url.as_deref() {
         notes_parts.push(format!("Tracked from checkout: {url}"));
     }
-    if let Some(extra) = req.notes.as_deref().map(str::trim).filter(|n| !n.is_empty()) {
+    if let Some(extra) = validated.notes.as_deref() {
         notes_parts.push(extra.to_owned());
     }
     let notes = if notes_parts.is_empty() {
@@ -164,14 +225,14 @@ async fn track_trial_handler(
 
     let sub = Subscription::new(
         NewSubscription {
-            vendor_id: req.vendor_id,
-            display_name: req.display_name,
+            vendor_id: validated.vendor_id,
+            display_name: validated.display_name,
             category,
-            price: Money::new(req.amount_minor.unwrap_or(0), currency),
-            billing_cycle: req.billing_cycle.unwrap_or(BillingCycle::Monthly),
-            next_billing_date: req.next_billing_date.or(Some(req.trial_ends_at)),
+            price: Money::new(validated.amount_minor.unwrap_or(0), currency),
+            billing_cycle: validated.billing_cycle.unwrap_or(BillingCycle::Monthly),
+            next_billing_date: validated.next_billing_date.or(Some(validated.trial_ends_at)),
             is_trial: true,
-            trial_ends_at: Some(req.trial_ends_at),
+            trial_ends_at: Some(validated.trial_ends_at),
             notes,
         },
         now,
@@ -202,14 +263,53 @@ async fn track_trial_handler(
 async fn ws_handler(
     State(ctx): State<BridgeContext>,
     headers: HeaderMap,
-    Query(query): Query<WsQuery>,
     ws: WebSocketUpgrade,
 ) -> Result<Response, Response> {
-    authorize_request(&ctx.app_state, &headers, query.token.as_deref())?;
-    Ok(ws.on_upgrade(move |socket| handle_ws_socket(socket, ctx)))
+    ctx.check_rate_limit()?;
+    let origin = headers.get("origin").and_then(|v| v.to_str().ok());
+    if !is_allowed_extension_origin(origin) {
+        return Err((StatusCode::FORBIDDEN, "disallowed WebSocket origin").into_response());
+    }
+    let header_preauth = extract_header_token(&headers).is_some();
+    if header_preauth {
+        authorize_request(&ctx.app_state, &headers)?;
+    }
+    Ok(ws.on_upgrade(move |socket| handle_ws_socket(socket, ctx, header_preauth)))
 }
 
-async fn handle_ws_socket(mut socket: WebSocket, ctx: BridgeContext) {
+async fn handle_ws_socket(mut socket: WebSocket, ctx: BridgeContext, preauthenticated: bool) {
+    if !preauthenticated {
+        let auth_result = tokio::time::timeout(WS_AUTH_TIMEOUT, async {
+            while let Some(incoming) = socket.recv().await {
+                match incoming {
+                    Ok(Message::Text(txt)) => {
+                        let Ok(frame) = serde_json::from_str::<WsAuthFrame>(&txt) else {
+                            return false;
+                        };
+                        if frame.kind != "auth" {
+                            return false;
+                        }
+                        return verify_pairing_token(&ctx.app_state, frame.token.trim());
+                    }
+                    Ok(Message::Ping(_)) | Ok(Message::Pong(_)) => continue,
+                    _ => return false,
+                }
+            }
+            false
+        })
+        .await;
+
+        if auth_result != Ok(true) {
+            let _ = socket
+                .send(Message::Close(Some(CloseFrame {
+                    code: 1008,
+                    reason: "invalid or missing pairing token".into(),
+                })))
+                .await;
+            return;
+        }
+    }
+
     let mut rx = ctx.app_state.bridge_tx.subscribe();
     let unlocked = ctx.app_state.is_unlocked().unwrap_or(false);
     if let Ok(initial) = serde_json::to_string(&BridgeEvent::VaultStateChanged { unlocked }) {
@@ -264,16 +364,103 @@ fn resolve_category(
     "other".to_owned()
 }
 
-fn authorize_request(
-    app_state: &AppState,
-    headers: &HeaderMap,
-    query_token: Option<&str>,
-) -> Result<(), Response> {
-    let expected = app_state
-        .current_pairing_token()
-        .map_err(|_| (StatusCode::INTERNAL_SERVER_ERROR, "token state error").into_response())?;
+pub fn is_allowed_extension_origin(origin: Option<&str>) -> bool {
+    let Some(raw) = origin.map(str::trim) else {
+        return false;
+    };
+    if raw.is_empty() || raw.chars().any(char::is_control) || raw.chars().any(char::is_whitespace) {
+        return false;
+    }
+    let lower = raw.to_ascii_lowercase();
+    let rest = if let Some(r) = lower.strip_prefix("chrome-extension://") {
+        r
+    } else if let Some(r) = lower.strip_prefix("moz-extension://") {
+        r
+    } else {
+        return false;
+    };
+    !rest.is_empty() && !rest.contains('/') && !rest.contains('?') && !rest.contains('#')
+}
 
-    let header_token = headers
+pub fn validate_track_trial_request(mut req: TrackTrialRequest) -> Result<TrackTrialRequest, String> {
+    req.display_name = req.display_name.trim().to_owned();
+    if req.display_name.is_empty() {
+        return Err("display_name cannot be empty".to_owned());
+    }
+    if req.display_name.chars().count() > MAX_DISPLAY_NAME_LEN {
+        return Err(format!(
+            "display_name exceeds maximum length of {MAX_DISPLAY_NAME_LEN} characters"
+        ));
+    }
+
+    req.vendor_id = req
+        .vendor_id
+        .map(|s| s.trim().to_owned())
+        .filter(|s| !s.is_empty());
+    if let Some(vid) = &req.vendor_id
+        && vid.chars().count() > MAX_VENDOR_ID_LEN
+    {
+        return Err(format!(
+            "vendor_id exceeds maximum length of {MAX_VENDOR_ID_LEN} characters"
+        ));
+    }
+
+    req.category = req
+        .category
+        .map(|s| s.trim().to_owned())
+        .filter(|s| !s.is_empty());
+    if let Some(cat) = &req.category
+        && cat.chars().count() > MAX_CATEGORY_LEN
+    {
+        return Err(format!(
+            "category exceeds maximum length of {MAX_CATEGORY_LEN} characters"
+        ));
+    }
+
+    req.notes = req
+        .notes
+        .map(|s| s.trim().to_owned())
+        .filter(|s| !s.is_empty());
+    if let Some(notes) = &req.notes
+        && notes.chars().count() > MAX_NOTES_LEN
+    {
+        return Err(format!(
+            "notes exceeds maximum length of {MAX_NOTES_LEN} characters"
+        ));
+    }
+
+    req.checkout_url = req
+        .checkout_url
+        .map(|s| s.trim().to_owned())
+        .filter(|s| !s.is_empty());
+    if let Some(url) = &req.checkout_url {
+        if url.chars().count() > MAX_CHECKOUT_URL_LEN {
+            return Err(format!(
+                "checkout_url exceeds maximum length of {MAX_CHECKOUT_URL_LEN} characters"
+            ));
+        }
+        if url.chars().any(char::is_control) || url.chars().any(char::is_whitespace) {
+            return Err("checkout_url cannot contain whitespace or control characters".to_owned());
+        }
+        let lower = url.to_ascii_lowercase();
+        let after_scheme = if let Some(rest) = lower.strip_prefix("https://") {
+            rest
+        } else if let Some(rest) = lower.strip_prefix("http://") {
+            rest
+        } else {
+            return Err("checkout_url must use http:// or https:// scheme".to_owned());
+        };
+        let host_part = after_scheme.split(['/', '?', '#']).next().unwrap_or("");
+        if host_part.is_empty() {
+            return Err("checkout_url must include a valid host".to_owned());
+        }
+    }
+
+    Ok(req)
+}
+
+fn extract_header_token(headers: &HeaderMap) -> Option<&str> {
+    headers
         .get("authorization")
         .and_then(|v| v.to_str().ok())
         .and_then(|s| s.strip_prefix("Bearer ").or_else(|| s.strip_prefix("bearer ")))
@@ -284,10 +471,26 @@ fn authorize_request(
                 .and_then(|v| v.to_str().ok())
                 .map(str::trim)
         })
-        .or_else(|| query_token.map(str::trim));
+}
+
+fn verify_pairing_token(app_state: &AppState, provided: &str) -> bool {
+    let Ok(expected) = app_state.current_pairing_token() else {
+        return false;
+    };
+    !expected.is_empty() && constant_time_eq(provided.as_bytes(), expected.as_bytes())
+}
+
+fn authorize_request(app_state: &AppState, headers: &HeaderMap) -> Result<(), Response> {
+    let expected = app_state
+        .current_pairing_token()
+        .map_err(|_| (StatusCode::INTERNAL_SERVER_ERROR, "token state error").into_response())?;
+
+    let header_token = extract_header_token(headers);
 
     match header_token {
-        Some(provided) if !expected.is_empty() && constant_time_eq(provided.as_bytes(), expected.as_bytes()) => {
+        Some(provided)
+            if !expected.is_empty() && constant_time_eq(provided.as_bytes(), expected.as_bytes()) =>
+        {
             Ok(())
         }
         _ => Err((StatusCode::UNAUTHORIZED, "invalid or missing pairing token").into_response()),

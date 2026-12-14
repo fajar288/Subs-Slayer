@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { ExtensionRuntime } from "../src/background/extension-runtime";
+import { routeExtensionMessage } from "../src/background/message-router";
 import {
   BridgeAuthError,
   BridgeClient,
   BridgeOfflineError,
   BridgeVaultLockedError,
 } from "../src/bridge/bridge-client";
+import { BridgeWsSubscriber } from "../src/bridge/ws-subscriber";
 import { TrialQueueManager } from "../src/bridge/offline-queue";
 import {
   parsePairingInput,
@@ -215,5 +217,129 @@ describe("pairing URI parser, bridge client, and offline queue", () => {
     expect(status.queue).toHaveLength(0);
     expect(tracked).toHaveLength(1);
     expect(tracked[0]?.vendor_id).toBe("adobe-creative-cloud");
+  });
+
+  it("omits token from wsUrl and authenticates WebSocket via first JSON frame", () => {
+    const client = new BridgeClient({
+      host: "127.0.0.1",
+      port: 47832,
+      token: "super-secret-token",
+    });
+    expect(client.wsUrl).toBe("ws://127.0.0.1:47832/v1/ws");
+    expect(client.wsUrl).not.toContain("super-secret-token");
+
+    const sentFrames: string[] = [];
+    const listeners = new Map<string, Array<(ev?: unknown) => void>>();
+    const OriginalWebSocket = globalThis.WebSocket;
+    class MockWebSocket {
+      static readonly OPEN = 1;
+      readyState = 1;
+      constructor(public readonly url: string) {
+        queueMicrotask(() => {
+          for (const cb of listeners.get("open") ?? []) cb();
+        });
+      }
+      addEventListener(type: string, cb: (ev?: unknown) => void) {
+        const list = listeners.get(type) ?? [];
+        list.push(cb);
+        listeners.set(type, list);
+      }
+      send(data: string) {
+        sentFrames.push(data);
+      }
+      close() {}
+    }
+
+    globalThis.WebSocket = MockWebSocket as unknown as typeof WebSocket;
+    try {
+      const sub = new BridgeWsSubscriber({ onEvent: () => {} });
+      sub.connect(client.wsUrl, client.wsToken);
+      return new Promise<void>((resolve) => {
+        setTimeout(() => {
+          expect(sentFrames[0]).toBe(
+            JSON.stringify({ type: "auth", token: "super-secret-token" }),
+          );
+          sub.disconnect();
+          resolve();
+        }, 10);
+      });
+    } finally {
+      globalThis.WebSocket = OriginalWebSocket;
+    }
+  });
+
+  it("enforces sender.id and blocks privileged messages from tab content scripts", async () => {
+    const storage = createMemoryStorage();
+    const runtime = new ExtensionRuntime({ storage, enableWebSocket: false });
+    const ready = runtime.initialize();
+    const tabs = {
+      queryActiveTabId: async () => 1,
+      requestPageDetection: async () => null,
+    };
+
+    await expect(
+      routeExtensionMessage(
+        runtime,
+        ready,
+        { type: "GET_STATUS_SNAPSHOT" },
+        { id: "evil-other-extension" },
+        "our-extension-id",
+        tabs,
+      ),
+    ).rejects.toThrow(/Unauthorized/i);
+
+    await expect(
+      routeExtensionMessage(
+        runtime,
+        ready,
+        {
+          type: "SAVE_PAIRING_CONFIG",
+          payload: { rawInput: "evil-token" },
+        },
+        { id: "our-extension-id", url: "https://evil.example/checkout", tab: { id: 42 } },
+        "our-extension-id",
+        tabs,
+        "chrome-extension://our-extension-id/",
+      ),
+    ).rejects.toThrow(/Forbidden/i);
+
+    await expect(
+      routeExtensionMessage(
+        runtime,
+        ready,
+        { type: "GET_STATUS_SNAPSHOT" },
+        { id: "our-extension-id", url: "https://evil.example/checkout", tab: { id: 42 } },
+        "our-extension-id",
+        tabs,
+        "chrome-extension://our-extension-id/",
+      ),
+    ).rejects.toThrow(/Forbidden/i);
+
+    // Extension popup opened inside a chrome-extension:// tab is permitted.
+    const tabPopupSnapshot = await routeExtensionMessage(
+      runtime,
+      ready,
+      { type: "GET_STATUS_SNAPSHOT" },
+      {
+        id: "our-extension-id",
+        url: "chrome-extension://our-extension-id/popup.html",
+        tab: { id: 43 },
+      },
+      "our-extension-id",
+      tabs,
+      "chrome-extension://our-extension-id/",
+    );
+    expect(tabPopupSnapshot).toBeTruthy();
+
+    // Popup sender (no sender.tab) with matching runtime ID is permitted.
+    const snapshot = await routeExtensionMessage(
+      runtime,
+      ready,
+      { type: "GET_STATUS_SNAPSHOT" },
+      { id: "our-extension-id" },
+      "our-extension-id",
+      tabs,
+    );
+    expect(snapshot).toBeTruthy();
   });
 });
