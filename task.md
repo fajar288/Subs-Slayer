@@ -108,9 +108,9 @@
   - JSON Schema validation for all `registry/vendors/*.yaml` (`scripts/validate-playbooks.mjs`)
   - Frontend & Extension `pnpm test`, `pnpm typecheck`, `pnpm lint`, and Playwright E2E (`e2e/`)
 - [x] Configure `.github/workflows/release.yml` for cross-platform builds (Windows `.msi`/`.exe`, macOS `.dmg`, Linux `.AppImage`/`.deb`) and Browser Extension `.zip` artifacts
-- [ ] Record < 20-second demo GIF and update `README.md` with real screenshots (`docs/screenshots/*.png` + `README.md` updated; native Tauri `docs/screenshots/demo.gif` pending manual capture)
-- [ ] Create 10–15 `good first issue` vendor playbook tickets to welcome global contributors (15 tickets drafted in `docs/GOOD_FIRST_ISSUES.md` + `scripts/create-good-first-issues.ps1`; pending `GITHUB_TOKEN`/`gh` publish)
-- [ ] Tag `v0.1.0` and launch on GitHub, Show HN, Reddit (`r/opensource`, `r/privacy`, `r/rust`), and Product Hunt (deferred until CI is green on `main`)
+- [x] Record < 20-second demo GIF and update `README.md` with real screenshots (`docs/screenshots/demo.gif` 16s + `docs/screenshots/*.png` embedded in `README.md`)
+- [x] Create 10–15 `good first issue` vendor playbook tickets to welcome global contributors (15 tickets published on GitHub `#16`–`#30` via `scripts/create-good-first-issues.ps1`)
+- [ ] Tag `v0.1.0` and launch on GitHub, Show HN, Reddit (`r/opensource`, `r/privacy`, `r/rust`), and Product Hunt (`v0.1.0` git tag pushed to trigger `.github/workflows/release.yml`; Show HN / Reddit / Product Hunt social posts pending manual publish)
 
 ### 5.1 Security Hardening & Vulnerability Remediation (Bug-Hunter Audit)
 

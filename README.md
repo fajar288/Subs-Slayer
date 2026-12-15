@@ -44,7 +44,8 @@ Most subscription trackers require handing over your bank login credentials or f
 
 ## Screenshots & Demo
 
-> **Demo GIF (`< 20s` native walkthrough):** Place `docs/screenshots/demo.gif` here once recorded from `pnpm --filter @subsslayer/desktop tauri dev` (flow: Drop CSV / Scan Email -> Inspect Detected Subscriptions -> Open Slay Playbook -> Export Slay Card).
+### 16-Second End-to-End Walkthrough
+![SubsSlayer Desktop Walkthrough Demo (Import CSV -> Detect Recurring Subscription -> Open Slay Playbook -> Slay Card)](./docs/screenshots/demo.gif)
 
 ### Desktop Dashboard (Obsidian Ruby Dark Mode)
 ![SubsSlayer Desktop Dashboard](./docs/screenshots/dashboard-dark.png)
