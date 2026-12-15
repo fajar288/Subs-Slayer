@@ -172,6 +172,12 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Install Linux system dependencies for keyring (dbus-1)
+        if: matrix.id == 'linux-x64'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libdbus-1-dev pkg-config
+
       - name: Setup Rust toolchain
         uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:
