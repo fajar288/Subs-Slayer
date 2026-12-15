@@ -25,7 +25,7 @@ jsonschema = { version = "0.28", default-features = false }
 keyring = { version = "3", features = ["windows-native", "apple-native", "sync-secret-service"] }
 mail-parser = "0.11"
 native-tls = "0.2"
-rand = "0.9"
+rand = "0.10"
 reqwest = { version = "0.12", features = ["json"] }
 rusqlite = { version = "0.44", features = ["bundled-sqlcipher-vendored-openssl"] }
 serde = { version = "1", features = ["derive"] }
