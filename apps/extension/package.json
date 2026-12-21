@@ -21,7 +21,7 @@
     "postinstall": "wxt prepare"
   },
   "dependencies": {
-    "lucide-react": "^1.89.0",
+    "lucide-react": "^1.94.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
